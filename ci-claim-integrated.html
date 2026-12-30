@@ -1,0 +1,3298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Magic Filler - CI Pro Universe</title>
+    <link rel="stylesheet" href="css-fillerpages.css">
+    <link rel="stylesheet" href="css-subpages.css">  
+<style>
+
+/* ============================================================
+   FILLER WORKSPACE COMPONENT STYLES
+   ============================================================ */
+.section {
+  position: relative;
+  background: #fbfbfd;
+  border: 1px solid #eee;
+  padding: 40px 14px 14px; /* ~26px clearance below the badge */
+  border-radius: 10px;
+  margin: 12px 0;
+}
+
+.section h2 {
+    margin: 0 0 14px 0;
+    font-size: 1.15rem;
+    letter-spacing: -0.01em;
+}
+
+.hidden-section {
+    display: none;
+}
+
+label {
+    display: block;
+    margin: 8px 0;
+    font-size: 0.95rem;
+}
+
+.info-label {
+    font-weight: bold;
+}
+
+input[type=text], input[type=number], select, textarea {
+    width: 100%;
+    padding: 10px;
+    border-radius: 10px;
+    border: 1px solid #ddd;
+    margin-top: 6px;
+    font-size: 1rem;
+    background: #fff;
+    font-family: inherit;
+}
+
+h3 {
+    margin: 20px 0 5px 0;
+    font-size: 1.00rem;
+}
+
+textarea {
+    resize: vertical;
+    min-height: 120px;
+}
+
+.row {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    flex-wrap: wrap;
+    margin: 8px 0;
+}
+
+.muted {
+    color: var(--text-tertiary);
+    font-size: 0.85rem;
+}
+
+button {
+    background: var(--accent);
+    color: #fff;
+    border: 0;
+    padding: 10px 16px;
+    border-radius: 10px;
+    cursor: pointer;
+    font-weight: 500;
+    font-size: 0.95rem;
+    transition: background 0.15s;
+}
+
+button:hover {
+    background: #0077ed;
+}
+
+button.secondary { background: #999; }
+button.ghost { background: transparent; border: 1px solid var(--line); color: #333; }
+button.ghost:hover { background: rgba(0,0,0,0.02); }
+
+.actions { display: flex; gap: 12px; align-items: center; }
+
+/* Grid Structures */
+.grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+.grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+
+@media (max-width: 600px) {
+    .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+}
+
+.question-badge {
+  position: absolute;
+  top: 12px;
+  left: 14px;
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  background-color: rgba(118, 118, 128, 0.12);
+  color: #3a3a3c;
+  border: 0.5px solid rgba(60, 60, 67, 0.12);
+}    
+
+#scrollTopBtn {
+    position: fixed;
+    bottom: 24px;
+    right: 20px;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    border: none;
+    background: var(--accent);
+    color: #fff;
+    cursor: pointer;
+    display: none;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.25);
+    align-items: center;
+    justify-content: center;
+    transition: opacity 0.3s ease;
+    z-index: 999;
+}
+
+#scrollTopBtn.show { display: flex; opacity: 1; }
+input[readonly] { background: #f2f2f2; color: #555; cursor: not-allowed; }
+
+/* Nominee Setup Layout */
+.nominee-grid { display: grid; grid-template-columns: 1fr; gap: 12px; }
+.entry { background: #fff; padding: 12px; border-radius: 10px; border: 1px solid #eee; position: relative; }
+.entry h3 { margin: 0 0 8px 0; font-size: 0.95rem; display: flex; align-items: center; justify-content: space-between; }
+.entry .remove-btn { background: transparent; border: 1px solid var(--line); color: #333; border-radius: 8px; padding: 6px 10px; font-size: 0.9rem; cursor: pointer; }
+.entry .remove-btn:hover { border-color: #d0d0d7; }
+
+/* Date Groups Layout Fixes */
+.row.date-group { justify-content: flex-start !important; align-items: center; gap: 8px; flex-wrap: nowrap; }
+.date-group .date-label { flex: 0 0 auto; margin: 0; margin-right: 3px; font-weight: 500; color: #333; text-align: left; white-space: nowrap; }
+.date-group .date-inputs { display: flex; flex-grow: 0; justify-content: flex-start; gap: 4px; }
+.date-group .date-inputs input { width: 3.8em; text-align: center; padding: 9px 0; border: 1px solid #ddd; border-radius: 10px; background: #fff; font-size: 1rem; line-height: 1.2; box-sizing: border-box; }
+
+@media (max-width: 600px) {
+    .row.date-group { flex-wrap: wrap; row-gap: 2px; }
+    .date-group .date-label { width: 100%; white-space: normal !important; margin-bottom: 2px; }
+    .date-group .date-inputs { width: 100%; }
+}
+
+/* Time Groups Custom Labels Engine */
+label:has(.time-input-group) { display: flex; flex-direction: row; align-items: center; gap: 8px; flex-wrap: nowrap; }
+label:has(.time-input-group) > :first-child { flex: 0 0 auto; white-space: nowrap; margin-right: 6px; font-weight: 500; color: #333; }
+label:has(.time-input-group)::first-line { font-weight: 500; }
+.time-input-group { display: flex; align-items: center; gap: 6px; flex-grow: 0; flex-shrink: 0; }
+.time-input-group input, .time-input-group select { width: 3.8em; text-align: center; padding: 9px 0; border: 1px solid #ddd; border-radius: 10px; background: #fff; font-size: 1rem; line-height: 1.2; box-sizing: border-box; }
+.time-input-group select { width: 4.8em; }
+.time-input-group .separator { display: inline-block; margin: 0 2px; }
+
+@media (max-width: 600px) {
+    label:has(.time-input-group) { flex-wrap: wrap; }
+    label:has(.time-input-group) > :first-child { width: 100%; margin-bottom: 4px; }
+    .time-input-group { width: 100%; }
+}
+
+ /* Generate PDF Page */
+  .action-center {max-width: 800px;margin: 40px auto;padding: 0 20px;box-sizing: border-box;}
+  .pdf-grid {display: flex;flex-direction: column;gap: 12px;}
+  .doc-row {display: flex;align-items: center;justify-content: space-between;background: #ffffff;padding: 16px;border-radius: 14px;border: 1px solid #d2d2d7;box-sizing: border-box;}
+  .doc-info {display: flex;flex-direction: column;}
+  .doc-title {font-size: 15px; color: #1d1d1f;}
+  .doc-sub {font-size: 12px; color: #86868b;}
+
+ /* Generate PDF Button Styles - Fixed Font & Padding matching Parent */
+.btn-primary,
+.btn-secondary {font-family: inherit;font-size: 1rem;padding: 10px 18px;border-radius: 18px;font-weight: 500;cursor: pointer;box-sizing: border-box;}
+.btn-primary {background: #0071e3;color: #fff;border: none; }
+.btn-secondary {background: #f5f5f7;color: #0071e3;border: none;margin-right: 4px; }
+.btn-secondary:focus {outline: none;background: #f5f5f7;color: #0071e3;}
+.btn-secondary:hover {background: #ebebed;}
+.btn-secondary:active {background: #e8e8ed;transition: 0.1s;}
+.reset-container {text-align: center;margin-top: 40px;padding-top: 20px;border-top: 1px solid #d2d2d7;}
+.btn-reset {font-family: inherit;font-size: 1rem;background: none; color: #ff3b30; border: 1px solid #ff3b30; padding: 12px 24px; border-radius: 22px; font-weight: 600; cursor: pointer; transition: 0.2s; width: 100%; max-width: 300px; }
+
+/* MOBILE ALIGNMENT FIX */
+@media (max-width: 600px) {
+  .doc-row {flex-direction: column;align-items: flex-start;gap: 15px;}
+  .actions {width: 100%;display: flex;justify-content: space-between;}
+  .actions button {flex: 1;text-align: center;}
+}        
+
+ /* ============================================================
+   Wizard Steps CSS
+   ============================================================ */
+  /* Progress Tracker Container */
+.step-indicator {display: flex;justify-content: space-between;margin-bottom: 30px;background: #fff;padding: 15px;border-radius: 12px;border: 1px solid var(--line);overflow-x: auto;gap: 10px;}
+
+ /* Individual Step Tab */
+.step {flex: 1;text-align: center;font-size: 0.8rem;color: #888;cursor: pointer;transition: all 0.2s ease-in-out;padding: 8px;border-radius: 8px;min-width: 90px;display: flex;flex-direction: column;align-items: center;}
+
+/* Hover effect for Expert users jumping around */
+.step:hover {background: #f0f7ff;color: var(--accent);}
+.step.active {color: var(--accent);font-weight: 600;background: #f0f7ff;}
+.step-num {width: 28px;height: 28px;line-height: 28px;border-radius: 50%;background: #eee;display: block;margin-bottom: 6px;font-size: 0.85rem;transition: background 0.3s;}
+.step.active .step-num {background: var(--accent);color: #fff;}
+
+/* Wizard Step Visibility */
+.wizard-step {display: none;}
+.wizard-step.active {display: block;animation: slideIn 0.3s ease-out;}
+
+@keyframes slideIn {from { opacity: 0; transform: translateX(10px); }to { opacity: 1; transform: translateX(0); }}
+
+/* Navigation Footer */
+.wizard-actions {display: flex;justify-content: space-between;margin-top: 30px;padding: 20px 0;border-top: 1px solid var(--line);}
+
+/* Legal Disclaimer */    
+.legal-disclaimer {margin: 18px 4px 0 4px;padding-top: 12px;border-top: 1px solid #e5e5ea;font-size: 0.72rem;line-height: 1.45;color: #86868b;text-align: left;}
+.legal-disclaimer strong {color: #6e6e73;font-weight: 600;}
+.legal-disclaimer p {margin: 0 0 6px 0;}
+.legal-disclaimer p:last-child {margin-bottom: 0;}    
+
+/* Signature Render Windows */
+.sig-preview { width: 100%; height: 150px; border: 1px dashed #bbb; border-radius: 10px; display: flex; align-items: center; justify-content: center; background: #fff; cursor: pointer; position: relative; }
+.sig-preview img { max-width: 100%; max-height: 100%; object-fit: contain; }
+.sig-preview span { color: #999; }
+.sig-modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.45); z-index: 1000; }
+.sig-modal .box { width: min(560px, 92vw); background: #fff; margin: 6vh auto; padding: 14px; border-radius: 12px; box-shadow: 0 18px 50px rgba(0,0,0,.25); }
+.sig-modal h3 { margin: 0 0 8px 0; }
+#sigCanvas { width: 100%; height: 220px; background: #fff; border: 1px solid #ddd; border-radius: 10px; touch-action: none; }
+.sig-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 10px; }
+.hidden-inputs { display: none; }
+.preview { background: #fff; border: 1px solid #eee; border-radius: 10px; padding: 10px; }
+.preview canvas { width: 100%; height: auto; border-radius: 8px; }
+#saveStatus{
+    position:fixed; bottom:12px; right:12px; background:var(--accent); color:#fff;
+    padding:6px 10px; border-radius:8px; font-size:0.85rem; opacity:0; transition:opacity .25s;
+  }
+
+.btn-set-today {
+    margin-left: 8px;
+    padding: 4px 10px !important;
+    font-size: 0.75rem !important;
+    height: auto !important;
+    border-color: var(--accent) !important;
+    color: var(--accent) !important;
+    background: transparent;
+    font-weight: 500;
+    cursor: pointer;
+    border-radius: 6px;
+}
+.btn-set-today:hover { background: var(--accent) !important; color: #fff !important; }
+
+/* ============================================================
+   CI NARRATIVE HELPER (BAR-S3 / BAR-S4 + COLLAPSED TRAYS)
+   ============================================================ */
+.ci-bar-wrap {
+  position: sticky;
+  top: calc(var(--nav-height) + 8px);
+  z-index: 30;
+  margin-bottom: 14px;
+}
+
+.ci-pill-bar {
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid #d2d2d7;
+  border-radius: 14px;
+  padding: 10px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.05);
+}
+
+.ci-bar-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 13.5px;
+}
+
+.ci-muted { color: #6e6e73; }
+
+.ci-bar-assess {
+  display: none;
+  align-items: center;
+  font-size: 12px;
+  font-weight: 500;
+  color: #9a5b00;
+  background: #fff8e6;
+  border: 1px solid #f5d68a;
+  padding: 2px 9px;
+  border-radius: 999px;
+}
+
+.ci-bar-right {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.ci-open-picker-btn {
+  background: var(--accent);
+  color: #fff;
+  border: none;
+  border-radius: 999px;
+  padding: 6px 14px;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.ci-open-picker-btn:hover { background: #0077ed; }
+
+.ci-clear-cond-btn {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 999px;
+  border: 1px solid #d2d2d7;
+  background: #fff;
+  color: #6e6e73;
+  font-size: 15px;
+  cursor: pointer;
+  padding: 0;
+}
+
+.ci-clear-cond-btn:hover { color: #1d1d1f; background: #f2f2f7; }
+
+.ci-picker-pop {
+  display: none;
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  width: min(560px, 100%);
+  background: #ffffff;
+  border: 1px solid #d2d2d7;
+  border-radius: 16px;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.14);
+  overflow: hidden;
+  z-index: 50;
+}
+
+.ci-picker-pop.open { display: block; }
+
+.ci-picker-head {
+  padding: 12px;
+  border-bottom: 1px solid #e5e5ea;
+}
+
+.ci-picker-search {
+  width: 100%;
+  padding: 9px 12px;
+  border: 1px solid #d2d2d7;
+  border-radius: 10px;
+  font-size: 14px;
+  outline: none;
+  margin-top: 0;
+}
+
+.ci-cat-tabs {
+  display: flex;
+  gap: 6px;
+  padding: 8px 12px;
+  overflow-x: auto;
+  border-bottom: 1px solid #e5e5ea;
+  background: #fafafa;
+}
+
+.ci-cat-tab {
+  border: 1px solid #e5e5ea;
+  background: #fff;
+  color: #6e6e73;
+  border-radius: 999px;
+  padding: 4px 10px;
+  font-size: 12px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.ci-cat-tab.active {
+  background: #1d1d1f;
+  color: #fff;
+  border-color: #1d1d1f;
+}
+
+.ci-picker-list {
+  max-height: 310px;
+  overflow-y: auto;
+  padding: 6px;
+}
+
+.ci-picker-item {
+  width: 100%;
+  border: none;
+  background: transparent;
+  text-align: left;
+  padding: 9px 10px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  font-size: 13.5px;
+  color: #1d1d1f;
+}
+
+.ci-picker-item:hover { background: #f2f2f7; }
+.ci-picker-item.active { background: #eef6ff; color: var(--accent); font-weight: 600; }
+
+.ci-item-num { font-size: 11.5px; font-weight: 600; color: #6e6e73; min-width: 52px; }
+.ci-item-label { flex: 1; }
+.ci-item-sub { font-size: 11px; color: #6e6e73; margin-top: 1px; }
+.ci-item-meta { display: flex; align-items: center; gap: 6px; }
+.ci-mini-assess { font-size: 11px; color: #9a5b00; background: #fff8e6; padding: 1px 7px; border-radius: 999px; }
+.ci-picker-empty { padding: 24px; text-align: center; color: #6e6e73; font-size: 13px; }
+
+.ci-drafted-badge {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--accent);
+  background: #eef6ff;
+  padding: 2px 8px;
+  border-radius: 999px;
+  margin-right: 6px;
+}
+
+.ci-revert-btn {
+  border: 1px solid #d2d2d7;
+  background: #fff;
+  color: #1d1d1f;
+  font-size: 11.5px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.ci-helper-tray {
+  display: none;
+  background: #f9f9fb;
+  border: 1px solid #e5e5ea;
+  border-radius: 12px;
+  padding: 10px 12px;
+  margin: 8px 0 10px;
+}
+
+.ci-collapsed-bar {
+  width: 100%;
+  border: none;
+  background: transparent;
+  padding: 6px 8px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12.5px;
+  color: #6e6e73;
+  cursor: pointer;
+  border-radius: 8px;
+}
+
+.ci-collapsed-bar:hover { background: #f2f2f7; color: #1d1d1f; }
+.ci-collapsed-cta { color: var(--accent); font-weight: 500; }
+
+.ci-tray-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+
+.ci-tray-label { font-size: 12px; font-weight: 600; color: #6e6e73; }
+.ci-collapse-btn { border: none; background: transparent; color: #6e6e73; font-size: 12px; cursor: pointer; padding: 2px 6px; }
+.ci-collapse-btn:hover { color: #1d1d1f; }
+
+.ci-sub-row {
+  padding-bottom: 10px;
+  margin-bottom: 10px;
+  border-bottom: 1px dashed #d2d2d7;
+}
+
+.ci-sub-select {
+  border: 1px solid #d2d2d7;
+  background: #fff;
+  color: #1d1d1f;
+  border-radius: 999px;
+  padding: 4px 10px;
+  font-size: 12px;
+  cursor: pointer;
+  width: auto;
+  margin-top: 0;
+}
+
+.ci-stage-input {
+  margin-top: 8px;
+  width: 100%;
+  padding: 7px 10px;
+  border: 1px solid #d2d2d7;
+  border-radius: 8px;
+  font-size: 13px;
+  background: #fff;
+}
+
+.ci-chip-list { display: flex; flex-wrap: wrap; gap: 6px; }
+
+.ci-chip {
+  border: 1px solid #d2d2d7;
+  background: #ffffff;
+  color: #1d1d1f;
+  border-radius: 999px;
+  padding: 5px 11px;
+  font-size: 12.5px;
+  cursor: pointer;
+}
+
+.ci-chip:hover { border-color: var(--accent); background: #fff; color: #1d1d1f; }
+.ci-chip.selected { background: var(--accent); color: #ffffff; border-color: var(--accent); font-weight: 500; }
+.ci-chip-ref { border-style: dashed; background: #fcfcfd; color: #3a3a3c; }
+.ci-chip-ref.selected { border-style: solid; background: var(--accent); color: #fff; }
+.ci-chip-more { background: transparent; color: var(--accent); border-color: transparent; font-weight: 500; }
+
+.ci-cascade-cue { margin-top: 8px; font-size: 12px; color: #6e6e73; }
+.ci-link-btn { border: none; background: none; color: var(--accent); font-size: 12px; padding: 0; cursor: pointer; text-decoration: underline; }
+
+.ci-preview-row {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid #e5e5ea;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.ci-preview-box {
+  flex: 1;
+  min-width: 220px;
+  font-size: 12px;
+  color: #1d1d1f;
+  background: #fff;
+  border: 1px solid #e5e5ea;
+  border-radius: 8px;
+  padding: 6px 10px;
+}
+
+.ci-action-btns, .ci-conflict-inline { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+
+.ci-btn-sm {
+  border-radius: 8px;
+  padding: 6px 12px;
+  font-size: 12.5px;
+  font-weight: 500;
+  cursor: pointer;
+  border: 1px solid transparent;
+}
+
+.ci-btn-primary { background: var(--accent); color: #fff; }
+.ci-btn-primary:disabled { opacity: 0.4; cursor: not-allowed; }
+.ci-btn-warn { background: #c93400; color: #fff; }
+.ci-btn-ghost { background: #fff; color: #1d1d1f; border-color: #d2d2d7; }
+
+.ci-dimmed-lock { opacity: 0.4; pointer-events: none; }
+
+</style>
+</head>
+<body>
+
+    <!-- Global Navigation Header -->
+    <header class="navbar">
+        <div class="nav-container">
+            <span class="logo" onclick="window.location.href='dashboard.html'">CI Pro Universe</span>
+
+            <!-- JavaScript Mobile Opener Hook -->
+            <div class="menu-toggle" onclick="toggleMobileMenu()" aria-label="Toggle menu">
+                <span></span><span></span><span></span>
+            </div>
+
+            <nav class="nav-menu" id="navMenu">
+                <a href="dashboard.html" class="nav-item">Operational Hub</a>
+                <a href="cipro-experience.html" class="nav-item">CI Pro Experience</a>
+                <a href="eposbuddy.html" class="nav-item">EPOS Buddy</a>
+                <a href="magicfiller.html" class="nav-item active">Magic Filler</a>
+            </nav>
+        </div>
+    </header>
+
+    
+<div class="back-navigation-container">
+    <a href="#" id="backToMainLink" class="back-link" aria-label="Go back to previous page" role="button">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="15 18 9 12 15 6"></polyline>
+        </svg>
+        <span>Back</span>
+    </a>
+</div>
+
+
+    <main class="container">
+
+      <section class="hero" style="padding-top: 0px; padding-bottom: 20px; text-align: left;">
+            <span class="badge">Critical Illness Claim - Claimant's Statement</span>
+        </section>
+        
+     <!-- Progress Tracker -->
+  <div class="step-indicator" id="stepIndicator">
+    <div class="step active"><span class="step-num">1</span>Policy</div>
+    <div class="step"><span class="step-num">2</span>Person</div>
+    <div class="step"><span class="step-num">3</span>Q1-Q4</div>
+    <div class="step"><span class="step-num">4</span>Q5-Q8</div>
+    <div class="step"><span class="step-num">5</span>Q9-Q12</div>  
+    <div class="step"><span class="step-num">6</span>E-Banking</div>
+    <div class="step"><span class="step-num">7</span>Sign</div>
+    <div class="step"><span class="step-num">8</span>Generate</div>
+  </div>
+  
+  <!-- Step 1: Policy Info -->
+  <form id="claimForm">
+    <!-- STEP 1: Policy -->
+    <div class="wizard-step active">
+  <section class="section">
+    <h2>Particulars of Policy</h2>
+
+     <div class="row date-group"> 
+  <label class="date-label">Date submitted
+    <span class="muted">(DD/MM/YYYY)</span>
+  </label>
+
+
+  <button type="button" class="btn-set-today ghost" data-target="CIClm_Basicinfo">Today</button>
+  <div class="date-inputs">
+    <input id="CIClm_Basicinfo_Day" class="persist date-input" placeholder="DD" type="text" maxlength="2" inputmode="numeric" pattern="\d*">
+    <input id="CIClm_Basicinfo_Month" class="persist date-input" placeholder="MM" type="text" maxlength="2" inputmode="numeric" pattern="\d*">
+    <input id="CIClm_Basicinfo_Year" class="persist date-input" placeholder="YYYY" type="text" maxlength="4" inputmode="numeric" pattern="\d*">
+  </div>
+</div>
+
+    <div class="row" style="margin-top:10px;">
+  <label style="display:flex; align-items:center; gap:4px; cursor:pointer; background: #f0f7ff; padding: 5px; border-radius: 8px;">
+    <input id="CIClm_Agent_Is_Witness" type="checkbox" class="persist">
+    <span style="font-weight:500; color:var(--accent);">Agent is also the Witness</span>
+  </label>
+</div> 
+   <div class="grid-2">
+       <label style="flex:1">Agent Name
+        <input id="CIClm_Basicinfo_Agentname" class="persist" type="text" placeholder="Enter name">
+      </label>
+       <label style="flex:1">Agent Contact
+        <input id="CIClm_Basicinfo_Agentcontact" class="persist" type="text" placeholder="Enter contact">
+      </label>
+     <label id="agentNircContainer">Agent NRIC
+    <input id="CIClm_Basicinfo_Agentcode" class="persist" type="text" placeholder="Enter NIRC no.">
+  </label>
+   </div>
+
+    
+    <div id="basicPolicyGrid" class="nominee-grid"></div>
+    <div class="row">
+      <button id="addBasicPolicyBtn">+ Add Another Policy</button>
+      <small class="muted">Up to 4 Policies</small>
+    </div>
+  </section>
+    </div>
+
+  <!-- Step 2: Particulars of Insured Person-->
+    <div class="wizard-step">
+    <section class="section">
+    <h2>Particulars of Insured Person</h2>
+ <div class="row">
+  <small class="muted">Ensure your email and mobile number are updated in order to receive claim notifications on a timely manner.</small>
+ </div>
+    <div class="row">
+      <label style="flex:1">Name<input id="ClmMed_Insuredinfo_Name" class="persist" type="text" placeholder="Enter name">
+      </label>
+    </div>
+    <div class="row">
+      <label style="flex:1">NRIC/Passport No.<input id="ClmMed_Insuredinfo_NIRC" class="persist" type="text" placeholder="Enter number">
+      </label>
+     </div>
+    <div class="row">
+      <label style="flex:1">Mobile No.<input id="ClmMed_Insuredinfo_Mobile" class="persist" type="text" placeholder="Enter mobile no.">
+      </label>
+         <label style="flex:1">Email<input id="ClmMed_Insuredinfo_Email" class="persist" type="text" placeholder="Enter email">
+      </label>
+     </div>
+   <div class="row">
+      <label style="flex:1">Current Correspondence Address<textarea id="ClmMed_Insuredinfo_Add" class="persist" placeholder="Enter address"></textarea>
+      </label>
+     </div>
+       <div class="row">
+      <label style="flex:1">Current Occupation<input id="ClmMed_Insuredinfo_Occupation" class="persist" type="text" placeholder="Enter occupation">
+      </label>
+     </div>
+  </section>
+    
+
+
+  <!-- SECTION 4: Particulars of policyowner-->
+  <section class="section">
+    <h2>Particulars of Policyowner</h2>
+      <div class="row" style="margin-top:10px;">
+  <label style="display:flex; align-items:center; gap:4px; cursor:pointer; background: #f0f7ff; padding: 5px; border-radius: 8px;">
+      <input id="CB_PO" class="persist" type="checkbox">
+      <span style="font-weight:500; color:var(--accent);">(Tick if) Insured and Policyowner is DIFFERENT PERSON</span>
+      </label>
+    </div>
+    
+    <div id="Policyownerinfo">
+        <div class="row">
+      <label style="flex:1">Name<input id="ClmMed_POinfo_Name" class="persist" type="text" placeholder="Enter name">
+      </label>
+     </div>
+    <div class="row">
+      <label style="flex:1">New IC/Old IC/Passport No.<input id="ClmMed_POinfo_NIRC" class="persist" type="text" placeholder="Enter NRIC/Passport no.">
+      </label>
+     </div>
+    <div class="row">
+      <label style="flex:1">Mobile No.<input id="ClmMed_POinfo_Mobile" class="persist" type="text" placeholder="Enter mobile no.">
+      </label>
+         <label style="flex:1">Email<input id="ClmMed_POinfo_Email" class="persist" type="text" placeholder="Enter email">
+      </label>
+     </div>
+   <div class="row">
+      <label style="flex:1">Current Correspondence Address<textarea id="ClmMed_POinfo_Add" class="persist" placeholder="Enter address"></textarea>
+      </label>
+     </div>
+    </div>
+  </section>
+
+    </div>
+
+  <!-- Step 3: Q1 - Q4-->
+  <div class="wizard-step"> 
+  <h2>Question 1 - 4</h2>
+      <!-- BAR-S3 -->
+      <div class="ci-bar-wrap" id="BAR-S3">
+        <div class="ci-pill-bar">
+          <div class="ci-bar-left">
+            <span class="ci-bar-status" id="BAR-STATUS"><span class="ci-muted">No CI selected</span></span>
+            <span class="ci-bar-assess" id="BAR-ASSESS"></span>
+          </div>
+          <div class="ci-bar-right">
+            <button type="button" class="ci-open-picker-btn">Select CI (48)</button>
+            <button type="button" class="ci-clear-cond-btn" title="Clear selected condition">&times;</button>
+          </div>
+        </div>
+        <div class="ci-picker-pop" id="PICKER-POP"></div>
+      </div>
+    
+  <section class="section"><!-- Q1 -->    
+    <div class="row" style="justify-content:space-between;align-items:center;margin-top:0;"><span class="question-badge" style="position:static;">Question 1</span><span id="q1-badge-wrap"></span></div>
+      <div class="ci-helper-tray" id="q1-helper-tray"></div>
+      <div class="row">
+      <label style="flex:1"><B>Please describe fully the symptoms for which you consulted a doctor</B><input id="CIClm_Symptoms" class="persist" type="text" placeholder="Enter name">
+      </label>
+     </div>
+  </section>
+   <section class="section"><!-- Q2 (i) -->    
+       <span class="question-badge">Question 2</span> 
+       <div class="row date-group" data-combine="true" data-field="CIClm_Symptoms_Date"> 
+          <label class="flex:1"><B>(i) On what date did symptoms first commence?</B>
+          <span class="muted">(DD/MM/YYYY)</span>
+          </label>
+  
+       <div class="date-inputs">
+        <input id="CIClm_Symptoms_Day" class="persist date-input" placeholder="DD" type="text" maxlength="2" inputmode="numeric" pattern="\d*">
+        <input id="CIClm_Symptoms_Month" class="persist date-input" placeholder="MM" type="text" maxlength="2" inputmode="numeric" pattern="\d*">
+        <input id="CIClm_Symptoms_Year" class="persist date-input" placeholder="YYYY" type="text" maxlength="4" inputmode="numeric" pattern="\d*">
+       </div>
+     </div>
+
+       <div class="row">
+      <label style="flex:1"><B>(ii) How long did you have the symptoms before you consulted a doctor?</B><input id="CIClm_Symptoms_Duration" class="persist" type="text" placeholder="Example: 3 days, 2 weeks, 3 months...etc">
+      </label>
+     </div>
+   </section>  
+
+     <section class="section"> 
+     <span class="question-badge">Question 3</span>    
+     <div class="row date-group" data-combine="true" data-field="CIClm_Dr_FirstDate"> 
+     <label class="date-label"><B>(i) Date when you FIRST consulted a doctor for the symptoms.</B>
+     <span class="muted">(DD/MM/YYYY)</span>
+     </label>  
+         
+      <div class="date-inputs">
+      <input id="CIClm_Dr_FirstDate_Day" class="persist date-input" placeholder="DD" type="text" maxlength="2" inputmode="numeric" pattern="\d*">
+      <input id="CIClm_Dr_FirstDate_Month" class="persist date-input" placeholder="MM" type="text" maxlength="2" inputmode="numeric" pattern="\d*">
+      <input id="CIClm_Dr_FirstDate_Year" class="persist date-input" placeholder="YYYY" type="text" maxlength="4" inputmode="numeric" pattern="\d*">
+      </div>
+      </div>
+
+        <div class="row">
+      <label style="flex:1"><B>(ii) State name and address of the doctor you FIRST consulted for the symptoms.</B><input id="CIClm_Dr_First_NameAdd" class="persist" type="text" placeholder="Enter name">
+      </label>
+     </div>  
+     </section>
+
+   <section class="section">  
+      <div class="row" style="justify-content:space-between;align-items:center;margin-top:0;"><span class="question-badge" style="position:static;">Question 4</span><span id="q4-badge-wrap"></span></div>
+      <div class="ci-helper-tray" id="q4-helper-tray"></div>
+      <div class="row">
+      <label style="flex:1"><B>Please describe fully your illness or operation</B><input id="CIClm_Nature_Describe" class="persist" type="text" placeholder="Enter name">
+      </label>
+     </div> 
+       
+     <div class="row date-group" data-combine="true" data-field="illnessDiagnosis_Date"> 
+     <label class="date-label"><B>Exact Date of Diagnosis of Illness</B>
+     <span class="muted">(DD/MM/YYYY)</span>
+     </label>  
+         
+      <div class="date-inputs">
+      <input id="illnessDiagnosis_Day" class="persist date-input" placeholder="DD" type="text" maxlength="2" inputmode="numeric" pattern="\d*">
+      <input id="illnessDiagnosis_Month" class="persist date-input" placeholder="MM" type="text" maxlength="2" inputmode="numeric" pattern="\d*">
+      <input id="illnessDiagnosis_Year" class="persist date-input" placeholder="YYYY" type="text" maxlength="4" inputmode="numeric" pattern="\d*">
+      </div>
+      </div>
+     </section>   
+
+<!--
+      <section class="section"> 
+  <div id="accidentsection">
+        <div class="row date-group"> 
+        <label class="date-label">Date of accident
+        <span class="muted">(DD/MM/YYYY)</span>
+        </label>
+    
+      <div class="date-inputs">
+    <input id="ClmMed_Accident_Day" class="persist date-input" placeholder="DD" type="text" maxlength="2" inputmode="numeric" pattern="\d*">
+    <input id="ClmMed_Accident_Month" class="persist date-input" placeholder="MM" type="text" maxlength="2" inputmode="numeric" pattern="\d*">
+    <input id="ClmMed_Accident_Year" class="persist date-input" placeholder="YYYY" type="text" maxlength="4" inputmode="numeric" pattern="\d*">
+     </div>
+      </div>
+
+    <div>
+    <label>Time of accident
+    <div class="time-input-group" data-field="ClmMed_Accident_Time">
+    <input id="AppointmentTime_HH" class="persist time-input" placeholder="HH" type="text" maxlength="2" inputmode="numeric" pattern="\d*">
+    
+    <span class="separator">:</span>
+    
+    <input id="AppointmentTime_MM" class="persist time-input" placeholder="MM" type="text" maxlength="2" inputmode="numeric" pattern="\d*">
+    
+    <select id="AppointmentTime_AMPM" class="persist">
+      <option value="">--</option>
+      <option value="AM">AM</option>
+      <option value="PM">PM</option>
+    </select>
+  </div>
+</label>
+      </div>
+
+    <div class="row">
+      <label style="flex:1">Place of accident<input id="ClmMed_Accident_Place" class="persist" type="text" placeholder="Enter place name">
+      </label>
+     </div>
+
+    <div class="row">
+      <label style="flex:1">How did the accident happen?<textarea id="ClmMed_Accident_How" class="persist" placeholder="Describe the incident"></textarea>
+      </label>
+     </div>
+
+    <div class="row">
+      <label style="flex:1">Nature and extend of injury<textarea id="ClmMed_Accident_Injury" class="persist" placeholder="Describe/state the injury"></textarea>
+      </label>
+     </div>
+
+    <div class="row date-group"> 
+  <label class="date-label">Date first absent from work due to accident
+    <span class="muted">(DD/MM/YYYY)</span>
+  </label>
+    
+      <div class="date-inputs">
+    <input id="ClmMed_Accident_AbsentDay" class="persist date-input" placeholder="DD" type="text" maxlength="2" inputmode="numeric" pattern="\d*">
+    <input id="ClmMed_Accident_AbsentMonth" class="persist date-input" placeholder="MM" type="text" maxlength="2" inputmode="numeric" pattern="\d*">
+    <input id="ClmMed_Accident_AbsentYear" class="persist date-input" placeholder="YYYY" type="text" maxlength="4" inputmode="numeric" pattern="\d*">
+  </div>
+</div>
+
+    <div class="row date-group"> 
+  <label class="date-label">Date returned to work
+    <span class="muted">(DD/MM/YYYY)</span>
+  </label>
+    
+      <div class="date-inputs">
+    <input id="ClmMed_Accident_ReturnDay" class="persist date-input" placeholder="DD" type="text" maxlength="2" inputmode="numeric" pattern="\d*">
+    <input id="ClmMed_Accident_ReturnMonth" class="persist date-input" placeholder="MM" type="text" maxlength="2" inputmode="numeric" pattern="\d*">
+    <input id="ClmMed_Accident_ReturnYear" class="persist date-input" placeholder="YYYY" type="text" maxlength="4" inputmode="numeric" pattern="\d*">
+  </div>
+   </div>
+
+  </div>
+  </section> -->
+  </div> <!-- End of Step 2 -->
+    
+  <!-- Step 4: Q5-Q8 -->
+  <div class="wizard-step">  
+  <h2>Question 5 - 8</h2>
+      <!-- BAR-S4 -->
+      <div class="ci-bar-wrap" id="BAR-S4">
+        <div class="ci-pill-bar">
+          <div class="ci-bar-left">
+            <span class="ci-bar-status"><span class="ci-muted">No CI selected</span></span>
+            <span class="ci-bar-assess"></span>
+          </div>
+          <div class="ci-bar-right">
+            <button type="button" class="ci-open-picker-btn">Select CI (48)</button>
+            <button type="button" class="ci-clear-cond-btn" title="Clear selected condition">&times;</button>
+          </div>
+        </div>
+        <div class="ci-picker-pop"></div>
+      </div>
+
+    <section class="section">
+    <div class="row" style="justify-content:space-between;align-items:center;margin-top:0;"><span class="question-badge" style="position:static;">Question 5</span><span id="q5-badge-wrap"></span></div>
+    <label style="flex:1"><B>Have you undergone any tests or investigations to confirm this diagnosis?</B></label>
+    <div class="grid-2">
+      <div><label class="inline"><input id="testDiagnosis_Yes" class="persist exclusive-check" data-exclusive-group="testDiagnosis" type="checkbox">Yes</label></div>
+      <div id="q5-no-wrap"><label class="inline"><input id="testDiagnosis_No" class="persist exclusive-check" data-exclusive-group="testDiagnosis" type="checkbox">No</label></div>
+    </div>
+    <div class="ci-helper-tray" id="q5-helper-tray"></div>
+
+        <div class="row">
+      <label style="flex:1"> If so, please give details.<textarea id="CIClm_Test" class="persist" placeholder="Details of Diagnosis, eg. CT-Scan, Biopsy"></textarea>
+      </label>
+        </div>   
+  </section>  
+
+      <section class="section">
+        <div class="row" style="justify-content:space-between;align-items:center;margin-top:0;"><span class="question-badge" style="position:static;">Question 6</span><span id="q6-badge-wrap"></span></div>
+        <div class="ci-helper-tray" id="q6-helper-tray"></div>
+        <div class="row"><label style="flex:1"><B>What treatment are you currently receiving?</B><textarea id="CIClm_Treatment" class="persist" placeholder="Details of Treatments"></textarea>
+      </label>
+        </div>   
+  </section>    
+
+    <section class="section">
+    <span class="question-badge">Question 7</span>    
+    <label style="flex:1"><B>Have you previously suffered from, or received treatment for, a similar or related illness?</B></label>       
+    <div class="grid-2">
+      <div> 
+        <label class="inline"><input id="historyIllness_Yes" class="persist exclusive-check" data-exclusive-group="historyIllness" type="checkbox">Yes</label>
+      </div>
+      <div>
+        <label class="inline"><input id="historyIllness_No" class="persist exclusive-check" data-exclusive-group="historyIllness" type="checkbox" value="NO">No</label>
+      </div>
+    </div>
+
+        <div class="row">
+      <label style="flex:1">If so, please give details.<textarea id="CIClm_History" class="persist" placeholder="Details of Illness history"></textarea>
+      </label>
+        </div>   
+  </section>  
+      
+<section id="otherDoctorSection" class="section">
+       <span class="question-badge">Question 8</span> 
+       <label><B>Details of all doctor(s) or specialist(s) who have been consulted for the similar illness</B></label>
+       <div class="container-grid" id="otherDoctorGrid">
+        <!-- Dynamic entries will be appended here -->
+        </div>
+       <div class="row">
+       <button type="button" id="addDoctorBtn">+ Add more Doctor/Specialist</button>
+       <small class="muted">Up to 4 entries</small>
+        </div>
+</section>
+   
+    <!-- <section class="section">
+      <div class="row">
+      <b><label style="flex:1">First doctor consulted for this illness/disability</label></b>
+      </div>
+      
+      <div class="row date-group" data-combine="true" data-field="ClmMed_Dr_First_Date"> 
+  <label class="date-label">First consultation date
+    <span class="muted">(DD/MM/YYYY)</span>
+  </label>
+    
+      <div class="date-inputs">
+    <input id="ClmMed_Dr_First_Day" class="persist date-input" placeholder="DD" type="text" maxlength="2" inputmode="numeric" pattern="\d*">
+    <input id="ClmMed_Dr_First_Month" class="persist date-input" placeholder="MM" type="text" maxlength="2" inputmode="numeric" pattern="\d*">
+    <input id="ClmMed_Dr_First_Year" class="persist date-input" placeholder="YYYY" type="text" maxlength="4" inputmode="numeric" pattern="\d*">
+  </div>
+</div>
+
+          <div class="row">
+      <label style="flex:1">Name and Address of Doctor(s)<textarea id="ClmMed_Dr_First_NameAdd" class="persist" placeholder="eg. Dr ABC, XYZ Medical Centre"></textarea>
+      </label>
+     </div>
+      
+    </section>
+
+<section class="section">
+      <div class="row">
+      <b><label style="flex:1">All other doctors consulted for this illness/disability</label></b>
+      </div>
+      
+    <div class="row date-group" data-combine="true" data-field="ClmMed_Dr_Others_Date"> 
+  <label class="date-label">First consultation date
+    <span class="muted">(DD/MM/YYYY)</span>
+  </label>
+    
+      <div class="date-inputs">
+    <input id="ClmMed_Dr_Others_Day" class="persist date-input" placeholder="DD" type="text" maxlength="2" inputmode="numeric" pattern="\d*">
+    <input id="ClmMed_Dr_Others_Month" class="persist date-input" placeholder="MM" type="text" maxlength="2" inputmode="numeric" pattern="\d*">
+    <input id="ClmMed_Dr_Others_Year" class="persist date-input" placeholder="YYYY" type="text" maxlength="4" inputmode="numeric" pattern="\d*">
+  </div>
+    </div>
+          <div class="row">
+      <label style="flex:1">Name and Address of Doctor(s)<textarea id="ClmMed_Dr_Others_NameAdd" class="persist" placeholder="eg. Dr ABC, XYZ Medical Centre"></textarea>
+      </label>
+     </div>
+      
+    </section>
+
+    <section class="section">
+      <div class="row">
+      <b><label style="flex:1">Regular doctors/ gynaecologist/ obstetrician</label></b>
+      </div>
+      
+      <div class="row date-group" data-combine="true" data-field="ClmMed_Dr_Regular_Date"> 
+  <label class="date-label">First consultation date
+    <span class="muted">(DD/MM/YYYY)</span>
+  </label>
+    
+      <div class="date-inputs">
+    <input id="ClmMed_Dr_Regular_Day" class="persist date-input" placeholder="DD" type="text" maxlength="2" inputmode="numeric" pattern="\d*">
+    <input id="ClmMed_Dr_Regular_Month" class="persist date-input" placeholder="MM" type="text" maxlength="2" inputmode="numeric" pattern="\d*">
+    <input id="ClmMed_Dr_Regular_Year" class="persist date-input" placeholder="YYYY" type="text" maxlength="4" inputmode="numeric" pattern="\d*">
+  </div>
+</div>
+
+          <div class="row">
+      <label style="flex:1">Name and Address of Doctor(s)<textarea id="ClmMed_Dr_Regular_NameAdd" class="persist" placeholder="eg. Dr ABC, XYZ Medical Centre"></textarea>
+      </label>
+     </div>
+      
+    </section>
+
+    <section class="section">
+      <div class="row"> 
+      <b><label style="flex:1">All other doctors consulted in the past five (5) years</label></b>
+      </div>
+      
+    <div class="row date-group" data-combine="true" data-field="ClmMed_Dr_5yrs_Date"> 
+  <label class="date-label">First consultation date
+    <span class="muted">(DD/MM/YYYY)</span>
+  </label>
+    
+      <div class="date-inputs">
+    <input id="ClmMed_Dr_5yrs_Day" class="persist date-input" placeholder="DD" type="text" maxlength="2" inputmode="numeric" pattern="\d*">
+    <input id="ClmMed_Dr_5yrs_Month" class="persist date-input" placeholder="MM" type="text" maxlength="2" inputmode="numeric" pattern="\d*">
+    <input id="ClmMed_Dr_5yrs_Year" class="persist date-input" placeholder="YYYY" type="text" maxlength="4" inputmode="numeric" pattern="\d*">
+  </div>
+    </div>
+
+          <div class="row">
+      <label style="flex:1">Name and Address of Doctor(s)<textarea id="ClmMed_Dr_5yrs_NameAdd" class="persist" placeholder="eg. Dr ABC, XYZ Medical Centre"></textarea>
+      </label>
+     </div>
+    </section> -->     
+  </div><!-- (End of) Step 4: Q5-Q8 -->
+
+  <!-- Step 5: Q9-Q12 -->    
+  <div class="wizard-step"> 
+
+  <section id="otherIllnessSection" class="section">
+  <span class="question-badge">Question 9</span>    
+    <div class="row"> 
+      <label style="flex:1"><B>If you were treated at a hospital or similar institution for any other illness, please provide the following details:</B></label>
+      </div>
+       <div class="container-grid" id="otherIllnessGrid">
+        <!-- Dynamic entries will be appended here -->
+        </div>
+       <div class="row">
+       <button type="button" id="addOtherIllnessBtn">+ Add more Entries</button>
+       <small class="muted">Up to 4 entries</small>
+        </div>
+</section>    
+
+      <section class="section">  
+      <span class="question-badge">Question 10</span>    
+      <div class="row">
+      <label style="flex:1"><B>Please provide the name and address of your regular/family doctor for past three years.</B><textarea id="CIClm_FamilyDr" class="persist" placeholder="example: Klinik XYZ (Tmn Orkid, Batu 9, Cheras)"></textarea>
+      </label>
+        </div>
+  </section>
+
+         <section class="section">
+    <span class="question-badge">Question 11</span>         
+    <label style="flex:1"><B>Have any of your blood relatives suffered from a similar or related illness?</B></label>       
+    <div class="grid-2">
+      <div> 
+        <label class="inline"><input id="CIClm_FamilyIllness_Yes" class="persist exclusive-check" data-exclusive-group="bloodRelatives" type="checkbox">Yes</label>
+      </div>
+      <div>
+        <label class="inline"><input id="CIClm_FamilyIllness_No" class="persist exclusive-check" data-exclusive-group="bloodRelatives" type="checkbox" value="NO">No</label>
+      </div>
+    </div>
+
+        <div class="row">
+      <label style="flex:1">If yes, please state:</label>
+        </div>   
+
+         <div class="container-grid" id="otherFamilyIllnessGrid">
+    <!-- Dynamic entries will be appended here -->
+  </div>
+  <div class="row">
+  <button type="button" id="addOtherFamilyIllnessBtn">+ Add Family Member</button>
+  <small class="muted">Up to 4 entries</small>
+  </div>          
+  </section>  
+
+<section id="otherCoverageSection" class="section">
+  <span class="question-badge">Question 12</span>  
+  <label style="flex:1"><B>Please provide full details of any other insurance policies under other insurance companies, if any.</B></label> 
+  <div class="container-grid" id="otherCoverageGrid">
+    <!-- Dynamic entries will be appended here -->
+  </div>
+  <div class="row">
+  <button type="button" id="addOtherCoverageBtn">+ Add Other Coverage</button>
+  <small class="muted">Up to 4 policies</small>
+  </div>
+</section>
+      
+  </div><!-- (End) Step 5: Q9-Q12 -->   
+
+    <!-- Step 6: E Banking -->
+  <div class="wizard-step">  
+  <section id="UserOption" class="section">
+  <h2>Particulars of Bank Account for Claim Payment</h2>
+
+   <div class="row">
+      <label style="flex:1">Account Holder Name<input id="ClmMed_EBank_Name" class="persist" type="text">
+      </label>
+     </div>
+
+      <div class="row">
+      <label style="flex:1">New IC/Old IC/Passport No/Co. Registration No.
+(as per bank’s records)<input id="ClmMed_EBank_NIRC" class="persist" type="text">
+      </label>
+     </div>
+
+      <div class="row">
+      <label style="flex:1">Bank Account No.<input id="ClmMed_EBank_AccNo" class="persist" type="text" placeholder="Enter no.">
+      </label>
+     </div>
+
+          <div class="row">
+  <label style="flex:1">Name of Bank
+    <select id="ClmMed_EBank_Bank" class="persist">
+      <option value="">-- Select Bank --</option>
+      <option value="Maybank">Maybank</option>
+      <option value="CIMB Bank">CIMB Bank</option>
+      <option value="Public Bank">Public Bank</option>
+      <option value="RHB Bank">RHB Bank</option>
+      <option value="Hong Leong Bank">Hong Leong Bank</option>
+      <option value="AmBank">AmBank</option>
+      <option value="UOB Bank">UOB Bank</option>
+      <option value="OCBC Bank">OCBC Bank</option>
+      <option value="HSBC Bank">HSBC Bank</option>
+      <option value="Standard Chartered">Standard Chartered</option>
+      <option value="Alliance Bank">Alliance Bank</option>
+      <option value="Affin Bank">Affin Bank</option>
+      <option value="Citibank">Citibank</option>
+      <option value="Bank Rakyat">Bank Rakyat</option>
+      <option value="Bank Islam">Bank Islam</option>
+      <option value="Bank Muamalat">Bank Muamalat</option>
+      <option value="Bank Simpanan Nasional">Bank Simpanan Nasional</option>  
+      <option value="Agro Bank">Agro Bank</option>
+      <option value="MBSB Bank">MBSB Bank</option>
+      <option value="Bank of China">Bank of China</option>  
+    </select>
+  </label>
+</div>
+
+    <section class="section">
+    <div class="row">
+    <label>Bank Account Type</label>  
+    </div>
+    <div class="grid-2">
+        <label class="inline"><input id="ClmMed_EBank_Conventional" class="persist"  name="Accounttype" type="radio">Conventional</label>
+        <label class="inline"><input id="ClmMed_EBank_Islamic" class="persist"  name="Accounttype" type="radio">Islamic</label>
+    </div>
+    </section>
+
+   <section class="section">
+    <label style="flex:1">For Annual Income Benefit, please select option</label>       
+    <div class="grid-2">
+      <div> 
+        <label class="inline"><input id="ClClm_EBank_AIB_DirecPay" class="persist exclusive-check" data-exclusive-group="testDiagnosis" type="checkbox">Direct payout to Policyowner/Assignee/Trustee</label>
+      </div>
+      <div>
+        <label class="inline"><input id="ClClm_EBank_AIB_Premium" class="persist exclusive-check" data-exclusive-group="testDiagnosis" type="checkbox">Utilize the income benefit for future premium (subject to the income benefit equivalent to policy premium according to payment mode)</label>
+      </div>
+    </div>
+   </section>
+    
+  </section>
+  </div>
+    
+
+  <!-- Step 7: Owner/Policyowner Signature -->
+  <div class="wizard-step">  
+  <section class="section">
+    <h2>Signature of Insured Person/Policyowner/Claimant</h2>
+    <div class="row">
+      <label style="flex:1">Name of Insured Person/Policyowner/Claimant
+        <input id="ClmMed_Sign_PO_Name" class="persist" type="text">
+      </label>
+    </div>
+    <div class="row">
+    <label style="flex:1">New IC/Old IC/Passport No.
+        <input id="ClmMed_Sign_PO_NIRC" class="persist" type="text">
+    </label>
+    </div>
+
+    <div class="row">
+    <label style="flex:1">Mobile No.
+        <input id="ClmMed_Sign_Relationship_Mobile" class="persist" type="text">
+    </label>
+    </div>
+    
+    <div class="row">
+    <label style="flex:1">Relationship with Insured Person
+    <select id="ClmMed_Sign_Relationship" class="persist">
+      <option value="">-- Select Relationship --</option>
+      <option value="Self">Self</option>
+      <option value="Spouse">Spouse</option>
+      <option value="Child">Child</option>
+      <option value="Parent">Parent</option>
+      <option value="Sibling">Sibling</option>
+      <option value="Employee">Employee</option>
+      <option value="Employer">Employer</option>
+      <option value="Legal Guardian">Legal Guardian</option>
+      <option value="Trustee">Trustee</option>
+      <option value="Assignee">Assignee</option>
+      <option value="Other">Other</option>
+    </select>
+  </label>
+    </div>
+
+    <div class="row date-group" data-combine="true" data-field="ClmMed_Sign_PO_Date"> 
+  <label class="date-label">Date signed
+    <span class="muted">(DD/MM/YYYY)</span>
+  </label>
+    <button type="button" class="btn-set-today ghost" data-target="ClmMed_Sign_PO">Today</button>
+      <div class="date-inputs">
+    <input id="ClmMed_Sign_PO_Day" class="persist date-input" placeholder="DD" type="text" maxlength="2" inputmode="numeric" pattern="\d*">
+    <input id="ClmMed_Sign_PO_Month" class="persist date-input" placeholder="MM" type="text" maxlength="2" inputmode="numeric" pattern="\d*">
+    <input id="ClmMed_Sign_PO_Year" class="persist date-input" placeholder="YYYY" type="text" maxlength="4" inputmode="numeric" pattern="\d*">
+  </div>
+</div>
+     <!-- Tap-to-sign previews (Insured Person/Policyowner/Claimant) --> 
+     <div data-sig-role="owner" data-sig-title="Sign: Insured Person/Policyowner/Claimant">
+        <div class="sig-preview" data-sig-preview>
+      <span>Tap to Sign (Insured Person/Policyowner/Claimant)</span>
+        </div>
+        <div class="row">
+      <button class="secondary" type="button" data-sig-clear>Clear Signature</button>
+        </div>
+     </div>
+      
+  </section>
+
+  <!-- SECTION: Witness Signature -->
+  <section class="section">
+    <h2>Signature of Witness</h2>
+    <div class="row">
+      <label style="flex:1">Name of Witness
+        <input id="ClClm_Witness_Name" class="persist" type="text" placeholder="Enter name">
+      </label>
+    </div>
+    <div class="row">
+      <label style="flex:1">NRIC
+        <input id="ClClm_Witness_NRIC" class="persist" type="text" placeholder="Enter NIRC/Passport no.">
+      </label>
+      <label style="flex:1">Mobile No.
+        <input id="ClClm_Witness_Mobile" class="persist" type="text" placeholder="Enter mobile no.">
+      </label>
+    </div>
+
+      <div class="row date-group" data-combine="true" data-field="ClClm_Witness_Date"> 
+  <label class="date-label">Date signed
+    <span class="muted">(DD/MM/YYYY)</span>
+  </label>
+    <button type="button" class="btn-set-today ghost" data-target="ClmMed_Sign_Witness">Today</button>
+      <div class="date-inputs">
+    <input id="ClClm_Witness_Day" class="persist date-input" placeholder="DD" type="text" maxlength="2" inputmode="numeric" pattern="\d*">
+    <input id="ClClm_Witness_Month" class="persist date-input" placeholder="MM" type="text" maxlength="2" inputmode="numeric" pattern="\d*">
+    <input id="ClClm_Witness_Year" class="persist date-input" placeholder="YYYY" type="text" maxlength="4" inputmode="numeric" pattern="\d*">
+  </div>
+</div>
+
+
+       <!-- Tap-to-sign previews (Witness) --> 
+     <div data-sig-role="witness" data-sig-title="Sign: Witness">
+        <div class="sig-preview" data-sig-preview>
+      <span>Tap to Sign (Witness)</span>
+        </div>
+        <div class="row">
+      <button class="secondary" type="button" data-sig-clear>Clear Signature</button>
+        </div>
+     </div>
+      
+  </section>
+  </div>
+
+      <!-- Step 8: Generate -->
+    <div class="wizard-step">
+<section class="section">
+  <h2>Generate PDF / Reset Form</h2>
+  <div class="action-center">
+    
+    <!-- Restored pdf-grid wrapper here -->
+    <div class="pdf-grid">
+      <div class="doc-row">
+        <div class="doc-info">
+          <b class="doc-title">Critical Illness Claim  – Claimant’s Statement</b>
+          <span class="doc-sub">LF5193 · 4 Pages (upload to <a href="https://eclaim.manulife.com.my/ext/eclaims-malaysia/welcome" target="_blank" rel="noopener noreferrer">Claims Easy</a>)</span>
+        </div>
+        <div class="actions">
+          <button onclick="fillPDF('Medical and Accident Claim_Claimant Statement_LF5191_202305_fillable.pdf', 'view')" class="btn-secondary">View</button>
+          <button onclick="fillPDF('Medical and Accident Claim_Claimant Statement_LF5191_202305_fillable.pdf', 'download')" class="btn-primary">Download</button>
+        </div>
+      </div>
+    </div> <!-- Close pdf-grid -->
+
+    <div class="reset-container">
+      <button onclick="resetAllData()" class="btn-reset">Reset All Fields & Signatures</button>
+    </div>
+
+     <div class="legal-disclaimer">
+        <p><strong>Disclaimer:</strong> Independent form-filling aid only (not affiliated with the insurer). All entries are processed locally on your device without automated validation or direct submission.</p>
+        <p><strong>Verification Notice:</strong> Please ensure the Policyowner / Assignee (and Trustee/Nominee, where applicable) reviews and confirms all populated details and selected policy changes on the generated PDF prior to signing and submitting to the relevant department. The tool creator assumes no liability for any errors, omissions, or unintended policy changes resulting from unverified submissions.</p>
+      </div>  
+
+  </div> <!-- Close action-center -->
+</section>
+</div><!-- (END) STEP 5: Generate -->  
+
+    <!-- NAVIGATION BUTTONS -->
+    <div class="wizard-actions">
+      <button type="button" id="prevBtn" class="ghost" onclick="changeStep(-1)" style="visibility:hidden;">Previous</button>
+      <button type="button" id="nextBtn" onclick="changeStep(1)">Next Step</button>
+    </div>
+  </form>
+
+  
+    <div id="sigModal" class="sig-modal" aria-hidden="true">
+  <div class="box">
+    <h3 id="sigModalTitle">Draw Signature</h3>
+    <!-- Responsive canvas: internal pixels are set in JS for crispness -->
+    <canvas id="sigCanvas"></canvas>
+    <div class="sig-actions">
+      <button id="sigDone" type="button">Done</button>
+      <button id="sigClear" type="button" class="ghost">Clear</button>
+      <button id="sigCancel" type="button" class="secondary">Cancel</button>
+    </div>
+  </div>
+</div>
+    <div id="saveStatus">Saved</div>
+
+
+  <button id="scrollTopBtn" onclick="scrollToTop()" aria-label="Back to top">
+  <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="white" viewBox="0 0 16 16">
+    <path fill-rule="evenodd" d="M8 4.354l-5.146 5.147.708.708L8 5.768l4.438 4.441.708-.708z"/>
+  </svg>
+</button>
+
+<script src="https://unpkg.com/pdf-lib/dist/pdf-lib.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/signature_pad@4.2.0/dist/signature_pad.umd.min.js"></script>         
+<script>
+
+/* ---------- CONFIG ---------- */
+const FORM_ID = "ClmMed";    
+const PDF_FILENAME = "Medical and Accident Claim_Claimant Statement_LF5191_202305_fillable.pdf";
+
+/* ---------- DOM Helpers ---------- */
+const $ = (id) => document.getElementById(id) || { value: "", checked: false };
+
+function safeSetText(form, name, text){
+  try{ form.getTextField(name).setText(String(text || "")); } catch(e){ }
+}
+function safeCheck(form, name, checked){
+  try{ const cb = form.getCheckBox(name); if (checked) cb.check(); else cb.uncheck(); } catch(e){ }
+}
+
+// Helper to combine Day, Month, Year inputs live off the DOM
+function getCombinedDate(baseId) {
+  const d = $(`${baseId}_Day`)?.value?.trim() || "";
+  const m = $(`${baseId}_Month`)?.value?.trim() || "";
+  const y = $(`${baseId}_Year`)?.value?.trim() || "";
+  return (d || m || y) ? [d, m, y].filter(Boolean).join("/") : "";
+}
+
+// Helper to combine HH, MM, and AM/PM by reading data-field
+function getCombinedTime(fieldId) {
+  // Finds the container with data-field="ClmMed_Accident_Time"
+  const group = document.querySelector(`.time-input-group[data-field="${fieldId}"]`);
+  if (!group) return "";
+
+  const h = (group.querySelector('input[placeholder="HH"]')?.value || "").trim();
+  const m = (group.querySelector('input[placeholder="MM"]')?.value || "").trim();
+  const ampm = (group.querySelector('select')?.value || "").trim();
+
+  if (!h && !m) return "";
+
+  const hh = h.padStart(2, "0");
+  const mm = m.padStart(2, "0");
+  return `${hh}:${mm} ${ampm}`.trim();
+}
+
+
+
+
+/* ---------- Save Indicator & Persistence ---------- */
+const saveStatusEl = $("saveStatus");
+function showSaveStatus(){
+  saveStatusEl.style.opacity = '1';
+  clearTimeout(saveStatusEl._timer);
+  saveStatusEl._timer = setTimeout(()=> saveStatusEl.style.opacity = '0', 1200);
+}
+
+function saveElValue(el){
+  if(!el || !el.id) return;
+  if(el.type === 'checkbox' || el.type === 'radio'){
+    localStorage.setItem(el.id, el.checked);
+  } else {
+    localStorage.setItem(el.id, el.value);
+  }
+  showSaveStatus();
+}
+
+function autoBindSave(el){
+  if(!el.id) return;
+
+  const saved = localStorage.getItem(el.id);
+  if(saved !== null){
+    if(el.type === 'checkbox' || el.type === 'radio') {
+      el.checked = (saved === 'true');
+    } else {
+      el.value = saved;
+    }
+    
+    // ⚡ ADD THIS EXACT LINE HERE:
+    el.dispatchEvent(new Event('input', { bubbles: true }));
+  }
+
+  el.addEventListener((el.type === 'checkbox' || el.type === 'radio') ? 'change' : 'input', () => saveElValue(el));
+}
+
+
+window.addEventListener("DOMContentLoaded", () => {
+  document.querySelectorAll("input, select, textarea").forEach(el => {
+    if (!el.id) return;
+    autoBindSave(el);
+
+    if (el.type === "text" || el.tagName === "TEXTAREA") {
+      if (!el.id.toLowerCase().includes("email")) {
+        el.addEventListener("input", () => {
+          const cursor = el.selectionStart;
+          el.value = el.value.toUpperCase();
+          el.setSelectionRange(cursor, cursor);
+          saveElValue(el);
+        });
+      }
+    }
+  });
+
+  initSignatureFields();
+  loadFromLocalStorage();
+});
+    
+  
+// ---------- Insured is Policy Owner (Show/Hide Section) ----------
+const CONTROLLER_BY_SECTION = {
+  Policyownerinfo: "CB_PO",
+};
+    
+document.addEventListener("DOMContentLoaded", () => {
+  function setSectionEnabled(sectionEl, enabled) {
+    if (!sectionEl) return;
+    const inputs = sectionEl.querySelectorAll("input, select, textarea, button");
+    inputs.forEach(el => el.disabled = !enabled);
+
+    sectionEl.style.display = enabled ? "" : "none";
+  }
+
+  Object.entries(CONTROLLER_BY_SECTION).forEach(([sectionId, controllerId]) => {
+    const controller = document.getElementById(controllerId);
+    const section = document.getElementById(sectionId);
+
+    if (controller && section) {
+      const storageKey = `toggle_state_${controllerId}`;
+
+      // 1. Restore saved state from localStorage (if present)
+      const savedState = localStorage.getItem(storageKey);
+      if (savedState !== null) {
+        controller.checked = savedState === "true";
+      }
+
+      // 2. Define update function that updates UI and saves state
+      const updateState = () => {
+        setSectionEnabled(section, controller.checked);
+        localStorage.setItem(storageKey, controller.checked);
+      };
+
+      // 3. Attach event listener & set initial state on load
+      controller.addEventListener("change", updateState);
+      updateState();
+    }
+  });
+});
+
+  
+/* --- UNIVERSAL AUTO-TAB (DATE) LOGIC --- */
+window.addEventListener("DOMContentLoaded", () => {
+
+  const dateGroups = document.querySelectorAll('.date-group'); // each date section
+
+  dateGroups.forEach(group => {
+    const inputs = group.querySelectorAll('.date-input');
+
+    inputs.forEach((currentInput, index) => {
+      const maxLength = parseInt(currentInput.getAttribute('maxlength'), 10);
+
+      if (maxLength > 0) {
+        currentInput.addEventListener('input', (e) => {
+          // numeric only
+          e.target.value = e.target.value.replace(/[^0-9]/g, '');
+
+          // if filled and not the last input in this group
+          if (e.target.value.length === maxLength && index < inputs.length - 1) {
+            const nextInput = inputs[index + 1];
+            if (nextInput) {
+              nextInput.focus();
+              nextInput.select();
+            }
+          }
+        });
+      }
+    });
+  });
+
+  /* --- UNIVERSAL AUTO-TAB (TIME) LOGIC --- */
+  const timeGroups = document.querySelectorAll('.time-input-group');
+
+  timeGroups.forEach(group => {
+    const hourInput = group.querySelector('input[placeholder="HH"]');
+    const minuteInput = group.querySelector('input[placeholder="MM"]');
+    const ampmSelect = group.querySelector('select');
+
+    if (hourInput && minuteInput) {
+      // Auto-tab HH → MM
+      hourInput.addEventListener('input', (e) => {
+        e.target.value = e.target.value.replace(/[^0-9]/g, '');
+        if (e.target.value.length === parseInt(e.target.maxLength, 10)) {
+          minuteInput.focus();
+          minuteInput.select();
+        }
+      });
+
+      // Auto-tab MM → AM/PM
+      minuteInput.addEventListener('input', (e) => {
+        e.target.value = e.target.value.replace(/[^0-9]/g, '');
+        if (
+          e.target.value.length === parseInt(e.target.maxLength, 10) &&
+          ampmSelect
+        ) {
+          ampmSelect.focus();
+        }
+      });
+    }
+  });
+
+  /* --- END AUTO-TAB LOGIC --- */
+});
+
+/* ---AGENT IS WITNESS --- */
+const agentIsWitnessCheckbox = document.getElementById('CIClm_Agent_Is_Witness');
+
+// Mapping: Source (Agent Section) -> Destination (Witness Section)
+const fieldPairs = [
+  { src: 'CIClm_Basicinfo_Agentname',     dest: 'ClClm_Witness_Name' },
+  { src: 'CIClm_Basicinfo_Agentcontact',    dest: 'ClClm_Witness_Mobile' },
+  { src: 'CIClm_Basicinfo_Agentcode',  dest: 'ClClm_Witness_NRIC' }
+];
+
+function handleAgentWitnessLogic() {
+  if (!agentIsWitnessCheckbox) return;
+  const isChecked = agentIsWitnessCheckbox.checked;
+
+  // Handle Data Sync and Field Locking (includes NIRC)
+  fieldPairs.forEach(pair => {
+    const srcEl = document.getElementById(pair.src);
+    const destEl = document.getElementById(pair.dest);
+    if (!srcEl || !destEl) return;
+
+    if (isChecked) {
+      destEl.value = srcEl.value;
+      destEl.readOnly = true;
+      destEl.classList.add('readonly-sync');
+      destEl.dispatchEvent(new Event('input', { bubbles: true }));
+    } else {
+      destEl.readOnly = false;
+      destEl.classList.remove('readonly-sync');
+    }
+  });
+}
+
+agentIsWitnessCheckbox?.addEventListener('change', handleAgentWitnessLogic);
+
+fieldPairs.forEach(pair => {
+  const srcEl = document.getElementById(pair.src);
+  srcEl?.addEventListener('input', () => {
+    if (agentIsWitnessCheckbox?.checked) handleAgentWitnessLogic();
+  });
+});
+
+window.addEventListener('load', () => {
+  setTimeout(handleAgentWitnessLogic, 300);
+});
+// ---------- EXPORT FILTER LOGIC ----------
+function shouldIncludeFieldByUI(fieldId) {
+  const el = document.getElementById(fieldId);
+  if (!el) return true;
+  let parent = el;
+  while (parent && parent !== document.body) {
+    if (parent.id && CONTROLLER_BY_SECTION[parent.id]) {
+      const controllerId = CONTROLLER_BY_SECTION[parent.id];
+      const cb = document.getElementById(controllerId);
+      if (cb && !cb.checked) return false; // skip if unchecked
+    }
+    parent = parent.parentElement;
+  }
+  return true;
+}
+
+/********************************************
+ * DOCTOR / SPECIALIST REPEATER (UP TO 4)
+ * Target UI: #otherDoctorGrid, #addDoctorBtn
+ * PDF Fields:
+ *   - ClClm_Dr_All_Date{i}     (data-field on .date-group)
+ *   - ClClm_Dr_All_Day{i}      (DD)
+ *   - ClClm_Dr_All_Month{i}    (MM)
+ *   - ClClm_Dr_All_Year{i}     (YYYY)
+ *   - ClClm_Dr_All_Name{i}
+ *   - ClClm_Dr_All_Hospital{i}
+ ********************************************/
+(() => {
+  const DOCTOR_MAX = 4;
+  const doctorGrid = document.getElementById("otherDoctorGrid");
+  const addDoctorBtn = document.getElementById("addDoctorBtn");
+
+  if (!doctorGrid || !addDoctorBtn) return;
+
+  const FIELD_SUFFIXES = ["Day", "Month", "Year", "Name", "Hospital"];
+
+  const getFieldId = (suffix, index) => `ClClm_Dr_All_${suffix}${index}`;
+  const getDateFieldName = (index) => `ClClm_Dr_All_Date${index}`;
+
+  const saveValue = (id, value) => localStorage.setItem(id, value);
+  const readValue = (id) => localStorage.getItem(id) || "";
+
+  function updateAddButtonState() {
+    const count = doctorGrid.querySelectorAll(".entry").length;
+    addDoctorBtn.disabled = count >= DOCTOR_MAX;
+  }
+
+  function sanitizeDatePart(input, maxLen) {
+    const digitsOnly = input.value.replace(/\D+/g, "").slice(0, maxLen);
+    if (input.value !== digitsOnly) {
+      input.value = digitsOnly;
+    }
+  }
+
+  function notifyDateCombiner(entry) {
+    const dateGroup = entry.querySelector(".date-group");
+    if (dateGroup) {
+      dateGroup.dispatchEvent(new CustomEvent("doctor-date-update", { bubbles: true }));
+    }
+    entry.querySelectorAll(".date-input").forEach((inp) => {
+      inp.dispatchEvent(new Event("change", { bubbles: true }));
+    });
+  }
+
+  function createDoctorEntry(index) {
+    const entry = document.createElement("div");
+    entry.className = "entry";
+    entry.dataset.index = String(index);
+
+    const dayId = getFieldId("Day", index);
+    const monthId = getFieldId("Month", index);
+    const yearId = getFieldId("Year", index);
+    const nameId = getFieldId("Name", index);
+    const hospitalId = getFieldId("Hospital", index);
+    const dateField = getDateFieldName(index);
+
+    entry.innerHTML = `
+      <div class="row">
+        <b><label style="flex:1">Doctor / Specialist #${index}</label></b>
+        ${index > 1 ? `<button type="button" class="remove-btn">Remove</button>` : ""}
+      </div>
+
+      <div class="row date-group" data-combine="true" data-field="${dateField}">
+        <label class="date-label">Date of Visit
+          <span class="muted">(DD/MM/YYYY)</span>
+        </label>
+        <div class="date-inputs">
+          <input id="${dayId}" class="persist date-input" placeholder="DD" type="text" maxlength="2" inputmode="numeric" pattern="\\d*">
+          <input id="${monthId}" class="persist date-input" placeholder="MM" type="text" maxlength="2" inputmode="numeric" pattern="\\d*">
+          <input id="${yearId}" class="persist date-input" placeholder="YYYY" type="text" maxlength="4" inputmode="numeric" pattern="\\d*">
+        </div>
+      </div>
+
+      <div class="row">
+        <label style="flex:1">Name of Doctor
+          <input id="${nameId}" type="text" class="persist" placeholder="Enter name">
+        </label>
+      </div>
+
+      <div class="row">
+        <label style="flex:1">Name and Address of Hospital/Clinic
+          <input id="${hospitalId}" type="text" class="persist" placeholder="Enter name">
+        </label>
+      </div>
+    `;
+
+    const dayInput = entry.querySelector(`#${dayId}`);
+    const monthInput = entry.querySelector(`#${monthId}`);
+    const yearInput = entry.querySelector(`#${yearId}`);
+    const nameInput = entry.querySelector(`#${nameId}`);
+    const hospitalInput = entry.querySelector(`#${hospitalId}`);
+
+    // Restore persisted values safely via DOM properties
+    dayInput.value = readValue(dayId);
+    monthInput.value = readValue(monthId);
+    yearInput.value = readValue(yearId);
+    nameInput.value = readValue(nameId);
+    hospitalInput.value = readValue(hospitalId);
+
+    // Date numeric enforcement + persistence
+    [
+      [dayInput, 2],
+      [monthInput, 2],
+      [yearInput, 4]
+    ].forEach(([inp, maxLen]) => {
+      inp.addEventListener("input", () => {
+        sanitizeDatePart(inp, maxLen);
+        saveValue(inp.id, inp.value);
+        notifyDateCombiner(entry);
+      });
+    });
+
+    // Uppercase text fields + persistence
+    [nameInput, hospitalInput].forEach((inp) => {
+      inp.addEventListener("input", () => {
+        const upper = inp.value.toUpperCase();
+        if (inp.value !== upper) {
+          const pos = inp.selectionStart;
+          inp.value = upper;
+          inp.setSelectionRange(pos, pos);
+        }
+        saveValue(inp.id, inp.value);
+      });
+    });
+
+    // Remove entry (entries #2-#4) and migrate localStorage
+    const removeBtn = entry.querySelector(".remove-btn");
+    if (removeBtn) {
+      removeBtn.addEventListener("click", () => {
+        FIELD_SUFFIXES.forEach((suffix) => {
+          const input = entry.querySelector(`[id^="ClClm_Dr_All_${suffix}"]`);
+          if (input) localStorage.removeItem(input.id);
+        });
+        entry.remove();
+        renumberDoctorEntries();
+        updateAddButtonState();
+      });
+    }
+
+    doctorGrid.appendChild(entry);
+    updateAddButtonState();
+    notifyDateCombiner(entry);
+  }
+
+  function renumberDoctorEntries() {
+    const entries = doctorGrid.querySelectorAll(".entry");
+
+    // Snapshot existing values in current DOM order before rewriting IDs
+    const snapshots = Array.from(entries).map((entry) => {
+      const data = {};
+      FIELD_SUFFIXES.forEach((suffix) => {
+        const el = entry.querySelector(`[id^="ClClm_Dr_All_${suffix}"]`);
+        data[suffix] = el ? el.value : "";
+      });
+      return data;
+    });
+
+    // Clear old ClClm_Dr_All_* keys so stale shifted slots don't linger
+    for (let i = 1; i <= DOCTOR_MAX; i++) {
+      FIELD_SUFFIXES.forEach((suffix) => {
+        localStorage.removeItem(getFieldId(suffix, i));
+      });
+    }
+
+    // Apply contiguous 1..N IDs, data-field, labels, and localStorage
+    entries.forEach((entry, idx) => {
+      const newIndex = idx + 1;
+      const snap = snapshots[idx];
+
+      entry.dataset.index = String(newIndex);
+
+      const headerLabel = entry.querySelector(".row b label");
+      if (headerLabel) {
+        headerLabel.textContent = `Doctor / Specialist #${newIndex}`;
+      }
+
+      const dateGroup = entry.querySelector(".date-group");
+      if (dateGroup) {
+        dateGroup.dataset.field = getDateFieldName(newIndex);
+      }
+
+      FIELD_SUFFIXES.forEach((suffix) => {
+        const el = entry.querySelector(`[id^="ClClm_Dr_All_${suffix}"]`);
+        if (!el) return;
+        const newId = getFieldId(suffix, newIndex);
+        el.id = newId;
+        el.value = snap[suffix] || "";
+        saveValue(newId, el.value);
+      });
+
+      notifyDateCombiner(entry);
+    });
+  }
+
+  function hasAnySavedData(index) {
+    return FIELD_SUFFIXES.some((suffix) => {
+      const val = readValue(getFieldId(suffix, index));
+      return val.trim() !== "";
+    });
+  }
+
+  function restoreDoctorEntries() {
+    doctorGrid.innerHTML = "";
+    let created = 0;
+
+    for (let i = 1; i <= DOCTOR_MAX; i++) {
+      if (hasAnySavedData(i)) {
+        created += 1;
+        createDoctorEntry(created);
+      }
+    }
+
+    if (created === 0) {
+      createDoctorEntry(1);
+    }
+
+    // Ensure storage keys match contiguous restored slots
+    renumberDoctorEntries();
+    updateAddButtonState();
+  }
+
+  addDoctorBtn.addEventListener("click", (e) => {
+    e.preventDefault();
+    const count = doctorGrid.querySelectorAll(".entry").length;
+    if (count < DOCTOR_MAX) {
+      createDoctorEntry(count + 1);
+    }
+  });
+
+  restoreDoctorEntries();
+})();    
+
+/********************************************
+ * OTHER ILLNESS REPEATER (UP TO 4)
+ * Target UI: #otherIllnessGrid, #addOtherIllnessBtn
+ * PDF Fields:
+ *   - ClClm_OtherIllness_Name{i}
+ *   - ClClm_OtherIllness_Date{i}  (data-field on .date-group)
+ *   - ClClm_OtherIllness_Day{i}   (DD)
+ *   - ClClm_OtherIllness_Month{i} (MM)
+ *   - ClClm_OtherIllness_Year{i}  (YYYY)
+ *   - ClClm_OtherIllness_Dr{i}
+ *   - ClClm_OtherIllness_Hosp{i}
+ ********************************************/
+(() => {
+  const OTHER_ILLNESS_MAX = 4;
+  const illnessGrid = document.getElementById("otherIllnessGrid");
+  const addIllnessBtn = document.getElementById("addOtherIllnessBtn");
+
+  if (!illnessGrid || !addIllnessBtn) return;
+
+  const FIELD_SUFFIXES = ["Name", "Day", "Month", "Year", "Dr", "Hosp"];
+
+  const getFieldId = (suffix, index) => `ClClm_OtherIllness_${suffix}${index}`;
+  const getDateFieldName = (index) => `ClClm_OtherIllness_Date${index}`;
+
+  const saveValue = (id, value) => localStorage.setItem(id, value);
+  const readValue = (id) => localStorage.getItem(id) || "";
+
+  function updateAddButtonState() {
+    const count = illnessGrid.querySelectorAll(".entry").length;
+    addIllnessBtn.disabled = count >= OTHER_ILLNESS_MAX;
+  }
+
+  function sanitizeDatePart(input, maxLen) {
+    const digitsOnly = input.value.replace(/\D+/g, "").slice(0, maxLen);
+    if (input.value !== digitsOnly) {
+      input.value = digitsOnly;
+    }
+  }
+
+  function notifyDateCombiner(entry) {
+    const dateGroup = entry.querySelector(".date-group");
+    if (dateGroup) {
+      dateGroup.dispatchEvent(new CustomEvent("illness-date-update", { bubbles: true }));
+    }
+    entry.querySelectorAll(".date-input").forEach((inp) => {
+      inp.dispatchEvent(new Event("change", { bubbles: true }));
+    });
+  }
+
+  function createIllnessEntry(index) {
+    const entry = document.createElement("div");
+    entry.className = "entry";
+    entry.dataset.index = String(index);
+
+    const nameId = getFieldId("Name", index);
+    const dayId = getFieldId("Day", index);
+    const monthId = getFieldId("Month", index);
+    const yearId = getFieldId("Year", index);
+    const drId = getFieldId("Dr", index);
+    const hospId = getFieldId("Hosp", index);
+    const dateField = getDateFieldName(index);
+
+    entry.innerHTML = `
+      <div class="row">
+        <b><label style="flex:1">Other Illness #${index}</label></b>
+        ${index > 1 ? `<button type="button" class="remove-btn">Remove</button>` : ""}
+      </div>
+
+      <div class="row">
+        <label style="flex:1">Name of Illness
+          <input id="${nameId}" type="text" class="persist" placeholder="Enter name">
+        </label>
+      </div>
+
+      <div class="row date-group" data-combine="true" data-field="${dateField}">
+        <label class="date-label">Date of Visit
+          <span class="muted">(DD/MM/YYYY)</span>
+        </label>
+        <div class="date-inputs">
+          <input id="${dayId}" class="persist date-input" placeholder="DD" type="text" maxlength="2" inputmode="numeric" pattern="\\d*">
+          <input id="${monthId}" class="persist date-input" placeholder="MM" type="text" maxlength="2" inputmode="numeric" pattern="\\d*">
+          <input id="${yearId}" class="persist date-input" placeholder="YYYY" type="text" maxlength="4" inputmode="numeric" pattern="\\d*">
+        </div>
+      </div>
+
+      <div class="row">
+        <label style="flex:1">Name of Doctor
+          <input id="${drId}" type="text" class="persist" placeholder="Enter name">
+        </label>
+      </div>
+
+      <div class="row">
+        <label style="flex:1">Name and Address of Hospital/Clinic
+          <input id="${hospId}" type="text" class="persist" placeholder="Enter name">
+        </label>
+      </div>
+    `;
+
+    const nameInput = entry.querySelector(`#${nameId}`);
+    const dayInput = entry.querySelector(`#${dayId}`);
+    const monthInput = entry.querySelector(`#${monthId}`);
+    const yearInput = entry.querySelector(`#${yearId}`);
+    const drInput = entry.querySelector(`#${drId}`);
+    const hospInput = entry.querySelector(`#${hospId}`);
+
+    // Restore persisted values safely via DOM properties
+    nameInput.value = readValue(nameId);
+    dayInput.value = readValue(dayId);
+    monthInput.value = readValue(monthId);
+    yearInput.value = readValue(yearId);
+    drInput.value = readValue(drId);
+    hospInput.value = readValue(hospId);
+
+    // Date numeric enforcement + persistence
+    [
+      [dayInput, 2],
+      [monthInput, 2],
+      [yearInput, 4]
+    ].forEach(([inp, maxLen]) => {
+      inp.addEventListener("input", () => {
+        sanitizeDatePart(inp, maxLen);
+        saveValue(inp.id, inp.value);
+        notifyDateCombiner(entry);
+      });
+    });
+
+    // Uppercase text fields + persistence
+    [nameInput, drInput, hospInput].forEach((inp) => {
+      inp.addEventListener("input", () => {
+        const upper = inp.value.toUpperCase();
+        if (inp.value !== upper) {
+          const pos = inp.selectionStart;
+          inp.value = upper;
+          inp.setSelectionRange(pos, pos);
+        }
+        saveValue(inp.id, inp.value);
+      });
+    });
+
+    // Remove entry (entries #2-#4) and migrate localStorage
+    const removeBtn = entry.querySelector(".remove-btn");
+    if (removeBtn) {
+      removeBtn.addEventListener("click", () => {
+        FIELD_SUFFIXES.forEach((suffix) => {
+          const input = entry.querySelector(`[id^="ClClm_OtherIllness_${suffix}"]`);
+          if (input) localStorage.removeItem(input.id);
+        });
+        entry.remove();
+        renumberIllnessEntries();
+        updateAddButtonState();
+      });
+    }
+
+    illnessGrid.appendChild(entry);
+    updateAddButtonState();
+    notifyDateCombiner(entry);
+  }
+
+  function renumberIllnessEntries() {
+    const entries = illnessGrid.querySelectorAll(".entry");
+
+    // Snapshot existing values in current DOM order before rewriting IDs
+    const snapshots = Array.from(entries).map((entry) => {
+      const data = {};
+      FIELD_SUFFIXES.forEach((suffix) => {
+        const el = entry.querySelector(`[id^="ClClm_OtherIllness_${suffix}"]`);
+        data[suffix] = el ? el.value : "";
+      });
+      return data;
+    });
+
+    // Clear old ClClm_OtherIllness_* keys so stale shifted slots don't linger
+    for (let i = 1; i <= OTHER_ILLNESS_MAX; i++) {
+      FIELD_SUFFIXES.forEach((suffix) => {
+        localStorage.removeItem(getFieldId(suffix, i));
+      });
+    }
+
+    // Apply contiguous 1..N IDs, data-field, labels, and localStorage
+    entries.forEach((entry, idx) => {
+      const newIndex = idx + 1;
+      const snap = snapshots[idx];
+
+      entry.dataset.index = String(newIndex);
+
+      const headerLabel = entry.querySelector(".row b label");
+      if (headerLabel) {
+        headerLabel.textContent = `Other Illness #${newIndex}`;
+      }
+
+      const dateGroup = entry.querySelector(".date-group");
+      if (dateGroup) {
+        dateGroup.dataset.field = getDateFieldName(newIndex);
+      }
+
+      FIELD_SUFFIXES.forEach((suffix) => {
+        const el = entry.querySelector(`[id^="ClClm_OtherIllness_${suffix}"]`);
+        if (!el) return;
+        const newId = getFieldId(suffix, newIndex);
+        el.id = newId;
+        el.value = snap[suffix] || "";
+        saveValue(newId, el.value);
+      });
+
+      notifyDateCombiner(entry);
+    });
+  }
+
+  function hasAnySavedData(index) {
+    return FIELD_SUFFIXES.some((suffix) => {
+      const val = readValue(getFieldId(suffix, index));
+      return val.trim() !== "";
+    });
+  }
+
+  function restoreIllnessEntries() {
+    illnessGrid.innerHTML = "";
+    let created = 0;
+
+    for (let i = 1; i <= OTHER_ILLNESS_MAX; i++) {
+      if (hasAnySavedData(i)) {
+        created += 1;
+        createIllnessEntry(created);
+      }
+    }
+
+    if (created === 0) {
+      createIllnessEntry(1);
+    }
+
+    renumberIllnessEntries();
+    updateAddButtonState();
+  }
+
+  addIllnessBtn.addEventListener("click", (e) => {
+    e.preventDefault();
+    const count = illnessGrid.querySelectorAll(".entry").length;
+    if (count < OTHER_ILLNESS_MAX) {
+      createIllnessEntry(count + 1);
+    }
+  });
+
+  restoreIllnessEntries();
+})();    
+
+/********************************************
+ * FAMILY ILLNESS REPEATER (UP TO 4)
+ * Target UI: #otherFamilyIllnessGrid, #addOtherFamilyIllnessBtn
+ * PDF Fields:
+ *   - ClClm_FamilyIllness_Relationship{i}
+ *   - ClClm_FamilyIllness_Illness{i}
+ *   - ClClm_FamilyIllness_Date{i}
+ ********************************************/
+(() => {
+  const FAMILY_ILLNESS_MAX = 4;
+  const familyGrid = document.getElementById("otherFamilyIllnessGrid");
+  const addFamilyBtn = document.getElementById("addOtherFamilyIllnessBtn");
+
+  if (!familyGrid || !addFamilyBtn) return;
+
+  const FIELD_SUFFIXES = ["Relationship", "Illness", "Date"];
+
+  const getFieldId = (suffix, index) => `ClClm_FamilyIllness_${suffix}${index}`;
+
+  const saveValue = (id, value) => localStorage.setItem(id, value);
+  const readValue = (id) => localStorage.getItem(id) || "";
+
+  function updateAddButtonState() {
+    const count = familyGrid.querySelectorAll(".entry").length;
+    addFamilyBtn.disabled = count >= FAMILY_ILLNESS_MAX;
+  }
+
+  function createFamilyEntry(index) {
+    const entry = document.createElement("div");
+    entry.className = "entry";
+    entry.dataset.index = String(index);
+
+    const relId = getFieldId("Relationship", index);
+    const illnessId = getFieldId("Illness", index);
+    const dateId = getFieldId("Date", index);
+
+    entry.innerHTML = `
+      <div class="row">
+        <b><label style="flex:1">Family Member #${index}</label></b>
+        ${index > 1 ? `<button type="button" class="remove-btn">Remove</button>` : ""}
+      </div>
+
+      <div class="row">
+        <label style="flex:1">Relationship
+          <input id="${relId}" class="persist" type="text" placeholder="Enter name">
+        </label>
+      </div>
+
+      <div class="row">
+        <label style="flex:1">Nature of Illness
+          <input id="${illnessId}" class="persist" type="text" placeholder="Enter illness name.">
+        </label>
+      </div>
+
+      <div class="row">
+        <label style="flex:1">Date of Diagnosis
+          <input id="${dateId}" class="persist" type="text" placeholder="Enter date. eg. January 2001, Year 2010">
+        </label>
+      </div>
+    `;
+
+    const relInput = entry.querySelector(`#${relId}`);
+    const illnessInput = entry.querySelector(`#${illnessId}`);
+    const dateInput = entry.querySelector(`#${dateId}`);
+
+    // Restore persisted values safely via DOM properties
+    relInput.value = readValue(relId);
+    illnessInput.value = readValue(illnessId);
+    dateInput.value = readValue(dateId);
+
+    // Uppercase text fields + persistence (no date-combiner needed; Date is free-text)
+    [relInput, illnessInput, dateInput].forEach((inp) => {
+      inp.addEventListener("input", () => {
+        const upper = inp.value.toUpperCase();
+        if (inp.value !== upper) {
+          const pos = inp.selectionStart;
+          inp.value = upper;
+          inp.setSelectionRange(pos, pos);
+        }
+        saveValue(inp.id, inp.value);
+      });
+    });
+
+    // Remove entry (entries #2-#4) and migrate localStorage
+    const removeBtn = entry.querySelector(".remove-btn");
+    if (removeBtn) {
+      removeBtn.addEventListener("click", () => {
+        FIELD_SUFFIXES.forEach((suffix) => {
+          const input = entry.querySelector(`[id^="ClClm_FamilyIllness_${suffix}"]`);
+          if (input) localStorage.removeItem(input.id);
+        });
+        entry.remove();
+        renumberFamilyEntries();
+        updateAddButtonState();
+      });
+    }
+
+    familyGrid.appendChild(entry);
+    updateAddButtonState();
+  }
+
+  function renumberFamilyEntries() {
+    const entries = familyGrid.querySelectorAll(".entry");
+
+    // Snapshot existing values in current DOM order before rewriting IDs
+    const snapshots = Array.from(entries).map((entry) => {
+      const data = {};
+      FIELD_SUFFIXES.forEach((suffix) => {
+        const el = entry.querySelector(`[id^="ClClm_FamilyIllness_${suffix}"]`);
+        data[suffix] = el ? el.value : "";
+      });
+      return data;
+    });
+
+    // Clear old ClClm_FamilyIllness_* keys so stale shifted slots don't linger
+    for (let i = 1; i <= FAMILY_ILLNESS_MAX; i++) {
+      FIELD_SUFFIXES.forEach((suffix) => {
+        localStorage.removeItem(getFieldId(suffix, i));
+      });
+    }
+
+    // Apply contiguous 1..N IDs, labels, and localStorage
+    entries.forEach((entry, idx) => {
+      const newIndex = idx + 1;
+      const snap = snapshots[idx];
+
+      entry.dataset.index = String(newIndex);
+
+      const headerLabel = entry.querySelector(".row b label");
+      if (headerLabel) {
+        headerLabel.textContent = `Family Member #${newIndex}`;
+      }
+
+      FIELD_SUFFIXES.forEach((suffix) => {
+        const el = entry.querySelector(`[id^="ClClm_FamilyIllness_${suffix}"]`);
+        if (!el) return;
+        const newId = getFieldId(suffix, newIndex);
+        el.id = newId;
+        el.value = snap[suffix] || "";
+        saveValue(newId, el.value);
+      });
+    });
+  }
+
+  function hasAnySavedData(index) {
+    return FIELD_SUFFIXES.some((suffix) => {
+      const val = readValue(getFieldId(suffix, index));
+      return val.trim() !== "";
+    });
+  }
+
+  function restoreFamilyEntries() {
+    familyGrid.innerHTML = "";
+    let created = 0;
+
+    for (let i = 1; i <= FAMILY_ILLNESS_MAX; i++) {
+      if (hasAnySavedData(i)) {
+        created += 1;
+        createFamilyEntry(created);
+      }
+    }
+
+    if (created === 0) {
+      createFamilyEntry(1);
+    }
+
+    renumberFamilyEntries();
+    updateAddButtonState();
+  }
+
+  addFamilyBtn.addEventListener("click", (e) => {
+    e.preventDefault();
+    const count = familyGrid.querySelectorAll(".entry").length;
+    if (count < FAMILY_ILLNESS_MAX) {
+      createFamilyEntry(count + 1);
+    }
+  });
+
+  restoreFamilyEntries();
+})();
+
+
+
+/********************************************
+ * BASIC INFO POLICY NO (1 input per entry)
+ ********************************************/
+const basicPolicyMax = 4;
+const basicPolicyGrid = document.getElementById("basicPolicyGrid");
+const addBasicPolicyBtn = document.getElementById("addBasicPolicyBtn");
+
+// LocalStorage Helpers
+const saveBasicPolicy = (id, value) => localStorage.setItem(id, value);
+const restoreBasicPolicyValue = (id) => localStorage.getItem(id) || "";
+
+// Disable 'Add' button if limit reached
+function updateBasicPolicyAddStatus() {
+  const count = basicPolicyGrid.querySelectorAll(".entry").length;
+  addBasicPolicyBtn.disabled = count >= basicPolicyMax;
+}
+
+// Create one entry (card)
+function createBasicPolicyEntry(index) {
+  const entry = document.createElement("div");
+  entry.className = "entry";
+  entry.dataset.index = index;
+
+  // Use a template literal for the inner structure
+  entry.innerHTML = `
+    <h3>Policy No #${index}
+      ${index > 1 ? `<button type="button" class="remove-btn">Remove</button>` : ""}
+    </h3>
+    <div class="row">
+      <label style="flex:1">Policy Number
+        <input type="text" class="persist" id="CIClm_Basicinfo_PolicyNo${index}" 
+               placeholder="Enter policy no."
+               value="${restoreBasicPolicyValue("CIClm_Basicinfo_PolicyNo" + index)}">
+      </label>
+    </div>
+  `;
+
+  // Attach input listener for persistence
+  const input = entry.querySelector("input");
+  input.addEventListener("input", (e) => {
+    saveBasicPolicy(e.target.id, e.target.value);
+  });
+
+  // Attach remove listener
+  const removeBtn = entry.querySelector(".remove-btn");
+  if (removeBtn) {
+    removeBtn.addEventListener("click", () => {
+      // Clear localStorage for this specific input before removing
+      localStorage.removeItem(input.id);
+      entry.remove();
+      renumberBasicPolicyEntries();
+      updateBasicPolicyAddStatus();
+    });
+  }
+
+  basicPolicyGrid.appendChild(entry);
+  updateBasicPolicyAddStatus();
+}
+
+// Renumbering logic that maintains input values
+function renumberBasicPolicyEntries() {
+  const entries = basicPolicyGrid.querySelectorAll(".entry");
+  entries.forEach((entry, i) => {
+    const newIndex = i + 1;
+    const oldInput = entry.querySelector("input");
+    const oldId = oldInput.id;
+    const newId = `CIClm_Basicinfo_PolicyNo${newIndex}`;
+
+    // Update the Header text without nuking the whole innerHTML (to keep listeners)
+    entry.querySelector("h3").childNodes[0].textContent = `Policy No #${newIndex} `;
+    
+    // Update IDs and Labels
+    entry.dataset.index = newIndex;
+    oldInput.id = newId;
+
+    // Migrate LocalStorage if index changed
+    if (oldId !== newId) {
+      const val = localStorage.getItem(oldId);
+      if (val) {
+        localStorage.setItem(newId, val);
+        localStorage.removeItem(oldId);
+      }
+    }
+  });
+}
+
+// Restore entries from saved data
+function restoreBasicPolicy() {
+  basicPolicyGrid.innerHTML = ""; // Clear grid first
+  let foundExisting = false;
+
+  for (let i = 1; i <= basicPolicyMax; i++) {
+    const savedVal = localStorage.getItem("CIClm_Basicinfo_PolicyNo" + i);
+    if (savedVal && savedVal.trim() !== "") {
+      createBasicPolicyEntry(i);
+      foundExisting = true;
+    }
+  }
+
+  if (!foundExisting) createBasicPolicyEntry(1);
+}
+
+// Add Button Click
+addBasicPolicyBtn.addEventListener("click", (e) => {
+  e.preventDefault(); // Stop wizard from jumping
+  const count = basicPolicyGrid.querySelectorAll(".entry").length;
+  if (count < basicPolicyMax) {
+    createBasicPolicyEntry(count + 1);
+  }
+});
+
+// Run on load
+restoreBasicPolicy();
+
+/* ---------- Other Coverage dynamic container (max 4) ---------- */
+const maxOtherCoverage = 4;
+const otherCoverageGrid = document.getElementById("otherCoverageGrid");
+const addBtn = document.getElementById("addOtherCoverageBtn");
+
+// Helper: save input to localStorage
+function saveOtherCoverage(id, value){
+  localStorage.setItem(id, value);
+}
+
+// Helper: restore value from localStorage
+function restoreValue(id){
+  return localStorage.getItem(id) || "";
+}
+
+// Create a new Other Coverage entry card
+function createOtherCoverageEntry(index){
+  const entry = document.createElement("div");
+  entry.className = "entry";
+  entry.dataset.index = index;
+
+  entry.innerHTML = `
+    <h3>Other Coverage #${index} 
+      <button type="button" class="remove-btn">Remove</button>
+    </h3>
+    <div class="row" style="flex:1">
+      <label style="flex:1" for="ClmMed_OtherCover_CompName${index}">Name of Company/Insurer/Scheme
+      <input type="text" id="ClmMed_OtherCover_CompName${index}" value="${restoreValue("ClmMed_OtherCover_CompName"+index)}"></label>
+    </div>
+    <div class="row" style="flex:1">
+      <label style="flex:1" for="ClmMed_OtherCover_PolicyNo${index}">Policy/Membership No.
+      <input type="text" id="ClmMed_OtherCover_PolicyNo${index}" value="${restoreValue("ClmMed_OtherCover_PolicyNo"+index)}"></label>
+    </div>
+    <div class="row" style="flex:1">
+      <label class="flex:1" for="ClmMed_OtherCover_Date${index}">Effective Date of Cover
+      <input type="text" id="ClmMed_OtherCover_Date${index}" value="${restoreValue("ClmMed_OtherCover_Date"+index)}"></label>
+      <label style="flex:1" for="ClmMed_OtherCover_FA${index}">Sum Assured
+      <input type="text" id="ClmMed_OtherCover_FA${index}" value="${restoreValue("ClmMed_OtherCover_FA"+index)}"></label>
+    </div>
+  `;
+
+  // Add input change listener to save in localStorage
+  entry.querySelectorAll("input").forEach(input => {
+    input.addEventListener("input", e => saveOtherCoverage(e.target.id, e.target.value));
+  });
+
+  // Remove button
+  entry.querySelector(".remove-btn").addEventListener("click", () => {
+    entry.remove();
+    updateAddBtnStatus();
+  });
+
+  otherCoverageGrid.appendChild(entry);
+  updateAddBtnStatus();
+}
+
+// Show/hide Add button based on current entries
+function updateAddBtnStatus(){
+  const currentCount = otherCoverageGrid.querySelectorAll(".entry").length;
+  addBtn.disabled = currentCount >= maxOtherCoverage;
+}
+
+// Initialize: restore saved entries
+function restoreOtherCoverage(){
+  for(let i=1; i<=maxOtherCoverage; i++){
+    if(localStorage.getItem("ClmMed_OtherCover_CompName"+i) ||
+       localStorage.getItem("ClmMed_OtherCover_PolicyNo"+i) ||
+       localStorage.getItem("ClmMed_OtherCover_Date"+i) ||
+       localStorage.getItem("ClmMed_OtherCover_FA"+i)){
+      createOtherCoverageEntry(i);
+    }
+  }
+}
+
+// Add button click
+addBtn.addEventListener("click", () => {
+  const currentCount = otherCoverageGrid.querySelectorAll(".entry").length;
+  createOtherCoverageEntry(currentCount + 1);
+});
+
+// Run on page load
+restoreOtherCoverage();
+
+
+
+/* ---------- UNIVERSAL AUTO-LINK PERSON HELPER---------- */
+function autoLinkPersonFields(config) {
+  const { trigger, sourceA, sourceB, targets, alwaysReadOnly } = config;
+
+  function restoreTargets() {
+    targets.forEach(t => {
+      ["name", "nirc", "mobile"].forEach(key => {
+        if (!t[key]) return;
+        const el = document.getElementById(t[key]);
+        const saved = localStorage.getItem(t[key]);
+        if (el && saved !== null) el.value = saved;
+        if (alwaysReadOnly && el) el.readOnly = true;
+      });
+    });
+  }
+
+  function applyLinking() {
+    const cb = trigger ? document.getElementById(trigger) : null;
+
+    const src = cb?.checked ? sourceB : sourceA;
+
+    const srcName  = document.getElementById(src.name)?.value || "";
+    const srcNirc  = document.getElementById(src.nirc)?.value || "";
+    const srcMobile = src.mobile ? (document.getElementById(src.mobile)?.value || "") : "";
+
+    targets.forEach(t => {
+      if (t.name) {
+        const el = document.getElementById(t.name);
+        if (el) {
+          el.value = srcName;
+          localStorage.setItem(t.name, srcName);
+          if (alwaysReadOnly) el.readOnly = true;
+        }
+      }
+
+      if (t.nirc) {
+        const el = document.getElementById(t.nirc);
+        if (el) {
+          el.value = srcNirc;
+          localStorage.setItem(t.nirc, srcNirc);
+          if (alwaysReadOnly) el.readOnly = true;
+        }
+      }
+
+      if (t.mobile) {
+        const el = document.getElementById(t.mobile);
+        if (el) {
+          el.value = srcMobile;
+          localStorage.setItem(t.mobile, srcMobile);
+          if (alwaysReadOnly) el.readOnly = true;
+        }
+      }
+    });
+
+    if (typeof showSaveStatus === "function") showSaveStatus();
+  }
+
+  if (trigger)
+    document.getElementById(trigger)?.addEventListener("change", applyLinking);
+
+  // Bind source fields
+  [sourceA, sourceB].forEach(src => {
+    ["name", "nirc", "mobile"].forEach(key => {
+      if (!src[key]) return;
+      const el = document.getElementById(src[key]);
+      if (el) el.addEventListener("input", applyLinking);
+    });
+  });
+
+  restoreTargets();
+  applyLinking();
+}
+
+
+/* ---------- Date Input Helper : Combine into ONE string ---------- */
+document.addEventListener("DOMContentLoaded", () => {
+  const combinedGroups = document.querySelectorAll('.date-group[data-combine="true"]');
+
+  combinedGroups.forEach(group => {
+    const fieldId = group.dataset.field; // e.g. ClmMed_Dr_First_Date
+    if (!fieldId) return;
+
+    const inputs = group.querySelectorAll(".date-input");
+
+    // Helper to sync combined string to DOM + localStorage
+    const updateCombinedDate = () => {
+      const [d, m, y] = Array.from(inputs).map(i => i.value.trim());
+      const combined = (d || m || y) ? [d, m, y].filter(Boolean).join("/") : "";
+
+      // 1. Save to localStorage
+      if (combined) {
+        localStorage.setItem(fieldId, combined);
+      } else {
+        localStorage.removeItem(fieldId);
+      }
+
+      // 2. Sync directly to hidden DOM input if it exists
+      const targetEl = document.getElementById(fieldId);
+      if (targetEl && targetEl.tagName === "INPUT") {
+        targetEl.value = combined;
+      }
+    };
+
+    // Restore saved combined date on load
+    const saved = localStorage.getItem(fieldId);
+    if (saved) {
+      const parts = saved.split("/");
+      if (inputs[0]) inputs[0].value = parts[0] || "";
+      if (inputs[1]) inputs[1].value = parts[1] || "";
+      if (inputs[2]) inputs[2].value = parts[2] || "";
+      updateCombinedDate();
+    }
+
+    // Save combined value on any input change
+    inputs.forEach(input => {
+      input.addEventListener("input", updateCombinedDate);
+      input.addEventListener("change", updateCombinedDate);
+    });
+  });
+});
+
+/*/* ---------- Time Input Helper : Combine into ONE string ---------- */
+document.addEventListener("DOMContentLoaded", () => {
+  const timeGroups = document.querySelectorAll(".time-input-group[data-field]");
+
+  timeGroups.forEach(group => {
+    const fieldId = group.dataset.field; // e.g. ClmMed_Accident_Time
+    if (!fieldId) return;
+
+    const hourInput = group.querySelector('input[placeholder="HH"]');
+    const minuteInput = group.querySelector('input[placeholder="MM"]');
+    const ampmSelect = group.querySelector("select");
+
+    if (!hourInput || !minuteInput || !ampmSelect) return;
+
+    const updateCombinedTime = () => {
+      const rawH = hourInput.value.trim();
+      const rawM = minuteInput.value.trim();
+      const ampm = ampmSelect.value;
+
+      let combined = "";
+      if (rawH || rawM) {
+        const hh = rawH ? rawH.padStart(2, "0") : "00";
+        const mm = rawM ? rawM.padStart(2, "0") : "00";
+        combined = `${hh}:${mm} ${ampm}`.trim();
+      }
+
+      // 1. Save to localStorage
+      if (combined) {
+        localStorage.setItem(fieldId, combined);
+      } else {
+        localStorage.removeItem(fieldId);
+      }
+
+      // 2. Sync directly to hidden DOM input if it exists
+      const targetEl = document.getElementById(fieldId);
+      if (targetEl && targetEl.tagName === "INPUT") {
+        targetEl.value = combined;
+      }
+    };
+
+    // Restore saved time
+    const saved = localStorage.getItem(fieldId);
+    if (saved) {
+      const [time, period] = saved.split(" ");
+      if (time) {
+        const [hh, mm] = time.split(":");
+        hourInput.value = hh || "";
+        minuteInput.value = mm || "";
+      }
+      if (ampmSelect) ampmSelect.value = period || "";
+      updateCombinedTime();
+    }
+
+    [hourInput, minuteInput, ampmSelect].forEach(el => {
+      el.addEventListener("input", updateCombinedTime);
+      el.addEventListener("change", updateCombinedTime);
+    });
+  });
+});
+
+
+/* ---------- Signature Engine ---------- */
+let sigTarget = null;
+const sigModal = $("sigModal");
+const sigCanvas = $("sigCanvas");
+const sigCtx = sigCanvas ? sigCanvas.getContext("2d") : null;
+
+// Initialize SignaturePad
+const signaturePad = new SignaturePad(sigCanvas, {
+  minWidth: 0.7,
+  maxWidth: 2.5,
+  penColor: "black",
+  backgroundColor: "rgba(0,0,0,0)"
+});
+
+function resizeCanvas() {
+  if (!sigCanvas) return;
+  const ratio = Math.max(window.devicePixelRatio || 1, 1);
+  const formId = typeof FORM_ID !== "undefined" ? FORM_ID : "ClmMed";
+  const storageKey = sigTarget ? `sig_${formId}_${sigTarget}` : null;
+  const savedFromStorage = storageKey ? localStorage.getItem(storageKey) : null;
+
+  sigCanvas.width = sigCanvas.offsetWidth * ratio;
+  sigCanvas.height = sigCanvas.offsetHeight * ratio;
+  sigCtx.setTransform(ratio, 0, 0, ratio, 0, 0);
+
+  signaturePad.clear();
+
+  if (savedFromStorage) {
+    const img = new Image();
+    img.onload = () => sigCtx.drawImage(img, 0, 0, sigCanvas.offsetWidth, sigCanvas.offsetHeight);
+    img.src = savedFromStorage;
+  }
+}
+
+function openSig({ role, title }) {
+  sigTarget = role;
+  if ($("sigModalTitle")) $("sigModalTitle").textContent = title || `Sign: ${role}`;
+  
+  if (sigModal) {
+    sigModal.style.display = "block";
+    sigModal.setAttribute("aria-hidden", "false");
+  }
+  
+  requestAnimationFrame(() => {
+    resizeCanvas();
+  });
+}
+
+function closeSigModal() {
+  if (sigModal) {
+    sigModal.style.display = "none";
+    sigModal.setAttribute("aria-hidden", "true");
+  }
+  sigTarget = null;
+}
+
+// Modal Action Handlers
+$("sigDone")?.addEventListener("click", () => {
+  if (!sigTarget || signaturePad.isEmpty()) return;
+
+  const formId = typeof FORM_ID !== "undefined" ? FORM_ID : "ClmMed";
+  const dataURL = sigCanvas.toDataURL("image/png");
+  
+  localStorage.setItem(`sig_${formId}_${sigTarget}`, dataURL);
+  
+  const block = document.querySelector(`[data-sig-role="${sigTarget}"]`);
+  const previewDiv = block?.querySelector("[data-sig-preview]");
+  if (previewDiv) {
+    previewDiv.innerHTML = `<img src="${dataURL}" style="max-height:100%; width:auto; pointer-events:none;" alt="Signature ${sigTarget}">`;
+  }
+  closeSigModal();
+});
+
+$("sigClear")?.addEventListener("click", () => signaturePad.clear());
+$("sigCancel")?.addEventListener("click", closeSigModal);
+window.addEventListener("resize", resizeCanvas);
+
+/* ---------- Initialize Signature Fields ---------- */
+function initSignatureFields() {
+  const formId = typeof FORM_ID !== "undefined" ? FORM_ID : "ClmMed";
+
+  document.querySelectorAll("[data-sig-role]").forEach((block) => {
+    const role = block.dataset.sigRole;
+    const title = block.dataset.sigTitle || `Sign: ${role}`;
+    const previewEl = block.querySelector("[data-sig-preview]");
+    const clearBtn = block.querySelector("[data-sig-clear]");
+    const defaultText = `<span>Tap to Sign (${role.charAt(0).toUpperCase() + role.slice(1)})</span>`;
+
+    if (previewEl) {
+      previewEl.style.cursor = "pointer";
+      previewEl.addEventListener("click", (e) => {
+        e.preventDefault();
+        openSig({ role, title });
+      });
+    }
+
+    if (clearBtn) {
+      clearBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        localStorage.removeItem(`sig_${formId}_${role}`);
+        if (previewEl) previewEl.innerHTML = defaultText;
+      });
+    }
+
+    const saved = localStorage.getItem(`sig_${formId}_${role}`) || localStorage.getItem(`sig_${role}`);
+    if (saved && previewEl) {
+      previewEl.innerHTML = `<img src="${saved}" style="max-height:100%; width:auto; pointer-events:none;" alt="Signature ${role}">`;
+    }
+  });
+}
+
+/* ---------- PDF Embedding Engine ---------- */
+async function embedSignatureToPdf(pdfDoc, pageIndex, options) {
+  const { role, x, y, factor = 0.40 } = options;
+
+  const formId = typeof FORM_ID !== "undefined" ? FORM_ID : "ClmMed";
+  const primaryKey = `sig_${formId}_${role}`;
+  
+  let sigDataUri = localStorage.getItem(primaryKey) 
+                || localStorage.getItem(`sig_${role}`) 
+                || localStorage.getItem(role);
+
+  if (!sigDataUri || !sigDataUri.startsWith("data:image/png")) {
+    console.warn(`No valid PNG signature found for role: ${role} (key tried: ${primaryKey})`);
+    return;
+  }
+
+  try {
+    const img = await pdfDoc.embedPng(sigDataUri);
+    const originalSize = img.size();
+
+    const baseWidth = 250;
+    const aspectRatio = originalSize.width / originalSize.height;
+    const renderWidth = baseWidth * factor;
+    const renderHeight = (baseWidth / aspectRatio) * factor;
+
+    const pages = pdfDoc.getPages();
+    const targetPage = pages[pageIndex];
+
+    if (targetPage) {
+      targetPage.drawImage(img, {
+        x: x,
+        y: y,
+        width: renderWidth,
+        height: renderHeight
+      });
+    } else {
+      console.error(`Page index ${pageIndex} does not exist in the PDF template.`);
+    }
+  } catch (err) {
+    console.error(`Error embedding signature for role ${role}:`, err);
+  }
+}
+
+/* ---------- AUTO INITIALIZE BOTH ON LOAD ---------- */
+function initApp() {
+  if (typeof loadFromLocalStorage === "function") {
+    loadFromLocalStorage();
+  }
+  if (typeof initSignatureFields === "function") {
+    initSignatureFields();
+  }
+}
+
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", initApp);
+} else {
+  initApp();
+}
+/* ---------- (END) Signature Engine ---------- */    
+
+/* ---------- FINAL: RUN AUTO-LINK AFTER autoBindSave RESTORES VALUES ---------- */
+window.addEventListener("DOMContentLoaded", () => {
+  // Wait 50ms to allow autoBindSave() to finish restoring ALL persist fields
+  setTimeout(() => {
+    autoLinkPersonFields({
+      trigger: "CB_PO",
+
+      sourceA: { // Insured
+        name: "ClmMed_Insuredinfo_Name",
+        nirc: "ClmMed_Insuredinfo_NIRC",
+        mobile: "ClmMed_Insuredinfo_Mobile"   // NEW
+      },
+
+      sourceB: { // Policy Owner
+        name: "ClmMed_POinfo_Name",
+        nirc: "ClmMed_POinfo_NIRC",
+        mobile: "ClmMed_POinfo_Mobile"       // NEW
+      },
+
+      targets: [
+        { // Bank Section
+          name: "ClmMed_EBank_Name",
+          nirc: "ClmMed_EBank_NIRC",
+        },
+        { // Signature Section
+          name: "ClmMed_Sign_PO_Name",
+          nirc: "ClmMed_Sign_PO_NIRC",
+          mobile: "ClmMed_Sign_Relationship_Mobile"
+        }
+      ],
+
+      alwaysReadOnly: true
+    });
+  }, 50);
+});
+
+
+
+/* ---------- RESTORE SAVED BANK TYPE SELECTION ---------- */
+const savedType = localStorage.getItem("Accounttype");
+if (savedType) {
+  const el = document.getElementById(savedType);
+  if (el) el.checked = true;
+}
+
+/* ---------- Generate PDF ---------- */
+async function fillPDF(templateFileName, action = 'download') {
+  // Grab action buttons to disable them during generation
+  const actionButtons = document.querySelectorAll('.actions button');
+  actionButtons.forEach(btn => btn.disabled = true);
+
+  // Helper function to safely fetch input DOM values without crashing on missing elements
+  // Updated getValue helper that bridges DOM inputs AND localStorage combined fields
+ const getValue = (id) => {
+  // 1. Direct check: Standard HTML element with matching id="..."
+  const el = document.getElementById(id);
+  if (el && el.value !== undefined && el.value.trim() !== "") {
+    return el.value;
+  }
+
+  // 2. Dynamic check: Look for date groups with data-field="id"
+  const dateGroup = document.querySelector(`.date-group[data-field="${id}"]`);
+  if (dateGroup) {
+    const inputs = dateGroup.querySelectorAll(".date-input");
+    const [d, m, y] = Array.from(inputs).map(i => i.value.trim());
+    const combined = (d || m || y) ? [d, m, y].filter(Boolean).join("/") : "";
+    if (combined) return combined;
+  }
+
+  // 3. Fallback: Check localStorage
+  return localStorage.getItem(id) || "";
+};
+
+  const getChecked = (id) => {
+    const el = document.getElementById(id);
+    return el ? el.checked : false;
+  };
+
+  try {
+    // 1. Fetch template PDF
+    const response = await fetch(templateFileName);
+    if (!response.ok) {
+      throw new Error(`Failed to load template file: ${templateFileName}`);
+    }
+    const existingPdfBytes = await response.arrayBuffer();
+
+    // 2. Load PDF document & get interactive form
+    const pdfDoc = await PDFLib.PDFDocument.load(existingPdfBytes);
+    const form = pdfDoc.getForm(); // <-- FIXED: Form initialization added
+
+   // Policy Details 
+  safeSetText(form, "ClmMed_Basicinfo_PolicyNo1", $("ClmMed_Basicinfo_PolicyNo1").value);
+  safeSetText(form, "ClmMed_Basicinfo_PolicyNo2", $("ClmMed_Basicinfo_PolicyNo2").value);
+  safeSetText(form, "ClmMed_Basicinfo_PolicyNo3", $("ClmMed_Basicinfo_PolicyNo3").value);
+  safeSetText(form, "ClmMed_Basicinfo_PolicyNo4", $("ClmMed_Basicinfo_PolicyNo4").value);
+  safeSetText(form, "ClmMed_Basicinfo_Day", $("ClmMed_Basicinfo_Day").value);
+  safeSetText(form, "ClmMed_Basicinfo_Month", $("ClmMed_Basicinfo_Month").value);
+  safeSetText(form, "ClmMed_Basicinfo_Year", $("ClmMed_Basicinfo_Year").value);
+  safeSetText(form, "ClmMed_Basicinfo_Agent", $("ClmMed_Basicinfo_Agent").value);
+  safeSetText(form, "ClmMed_Basicinfo_Mobile", $("ClmMed_Basicinfo_Mobile").value);   
+
+  // Insured     
+  safeSetText(form, "ClmMed_Insuredinfo_Name", $("ClmMed_Insuredinfo_Name").value);
+  safeSetText(form, "ClmMed_Insuredinfo_NIRC", $("ClmMed_Insuredinfo_NIRC").value);
+  safeSetText(form, "ClmMed_Insuredinfo_Mobile", $("ClmMed_Insuredinfo_Mobile").value);
+  safeSetText(form, "ClmMed_Insuredinfo_Email", $("ClmMed_Insuredinfo_Email").value); 
+  safeSetText(form, "ClmMed_Insuredinfo_Add", $("ClmMed_Insuredinfo_Add").value);
+  safeSetText(form, "ClmMed_Insuredinfo_Occupation", $("ClmMed_Insuredinfo_Occupation").value);     
+
+   // Policy Owner     
+  safeSetText(form, "ClmMed_POinfo_Name", $("ClmMed_POinfo_Name").value);
+  safeSetText(form, "ClmMed_POinfo_NIRC", $("ClmMed_POinfo_NIRC").value);
+  safeSetText(form, "ClmMed_POinfo_Mobile", $("ClmMed_POinfo_Mobile").value);
+  safeSetText(form, "ClmMed_POinfo_Email", $("ClmMed_POinfo_Email").value); 
+  safeSetText(form, "ClmMed_POinfo_Add", $("ClmMed_POinfo_Add").value);     
+
+    // Claims Details 
+  safeSetText(form, "ClmMed_Illness_Nature", $("ClmMed_Illness_Nature").value);
+  safeSetText(form, "ClmMed_Illness_Sympton", $("ClmMed_Illness_Sympton").value);
+  safeSetText(form, "ClmMed_Illness_Diagnosis_Month", $("ClmMed_Illness_Diagnosis_Month").value);
+  safeSetText(form, "ClmMed_Illness_Diagnosis_Year", $("ClmMed_Illness_Diagnosis_Year").value);
+  safeSetText(form, "ClmMed_Illness_Onset_Month", $("ClmMed_Illness_Onset_Month").value);
+  safeSetText(form, "ClmMed_Illness_Onset_Year", $("ClmMed_Illness_Onset_Year").value);     
+  safeSetText(form, "ClmMed_Illness_Diagnosis_Day", $("ClmMed_Illness_Diagnosis_Day").value);
+  safeSetText(form, "ClmMed_Accident_Day", $("ClmMed_Accident_Day").value);
+  safeSetText(form, "ClmMed_Accident_Month", $("ClmMed_Accident_Month").value);
+  safeSetText(form, "ClmMed_Accident_Time", getCombinedTime("ClmMed_Accident_Time"));  
+  safeSetText(form, "ClmMed_Accident_AM", $("ClmMed_Accident_AM").value);
+  safeSetText(form, "ClmMed_Accident_PM", $("ClmMed_Accident_PM").value);
+  safeSetText(form, "ClmMed_Accident_Place", $("ClmMed_Accident_Place").value);
+  safeSetText(form, "ClmMed_Accident_How", $("ClmMed_Accident_How").value);
+  safeSetText(form, "ClmMed_Accident_Injury", $("ClmMed_Accident_Injury").value);
+  safeSetText(form, "ClmMed_Illness_Onset_Day", $("ClmMed_Illness_Onset_Day").value);
+  safeSetText(form, "ClmMed_Accident_AbsentDay", $("ClmMed_Accident_AbsentDay").value);
+  safeSetText(form, "ClmMed_Accident_Year", $("ClmMed_Accident_Year").value);
+  safeSetText(form, "ClmMed_Accident_ReturnDay", $("ClmMed_Accident_ReturnDay").value);   
+  safeSetText(form, "ClmMed_Accident_AbsentMonth", $("ClmMed_Accident_AbsentMonth").value);        
+  safeSetText(form, "ClmMed_Accident_ReturnMonth", $("ClmMed_Accident_ReturnMonth").value);
+  safeSetText(form, "ClmMed_Accident_AbsentYear", $("ClmMed_Accident_AbsentYear").value);
+  safeSetText(form, "ClmMed_Accident_ReturnYear", $("ClmMed_Accident_ReturnYear").value);   
+
+
+ // Doctors     
+  safeSetText(form, "ClmMed_Dr_First_Date", getCombinedDate("ClmMed_Dr_First"));
+  safeSetText(form, "ClmMed_Dr_First_NameAdd", $("ClmMed_Dr_First_NameAdd").value);
+  safeSetText(form, "ClmMed_Dr_Others_NameAdd", $("ClmMed_Dr_Others_NameAdd").value);
+  safeSetText(form, "ClmMed_Dr_Others_Date", getCombinedDate("ClmMed_Dr_Others"));
+  safeSetText(form, "ClmMed_Dr_Regular_Date", getCombinedDate("ClmMed_Dr_Regular"));
+  safeSetText(form, "ClmMed_Dr_Regular_NameAdd", $("ClmMed_Dr_Regular_NameAdd").value);
+  safeSetText(form, "ClmMed_Dr_5yrs_Date", getCombinedDate("ClmMed_Dr_5yrs"));
+  safeSetText(form, "ClmMed_Dr_5yrs_NameAdd", $("ClmMed_Dr_5yrs_NameAdd").value);  
+
+
+  // Other Policies
+  safeSetText(form, "ClmMed_OtherCover_CompName1", $("ClmMed_OtherCover_CompName1").value);
+  safeSetText(form, "ClmMed_OtherCover_CompName2", $("ClmMed_OtherCover_CompName2").value);
+  safeSetText(form, "ClmMed_OtherCover_CompName3", $("ClmMed_OtherCover_CompName3").value);
+  safeSetText(form, "ClmMed_OtherCover_CompName4", $("ClmMed_OtherCover_CompName4").value);
+  safeSetText(form, "ClmMed_OtherCover_PolicyNo1", $("ClmMed_OtherCover_PolicyNo1").value);
+  safeSetText(form, "ClmMed_OtherCover_PolicyNo2", $("ClmMed_OtherCover_PolicyNo2").value);     
+  safeSetText(form, "ClmMed_OtherCover_PolicyNo3", $("ClmMed_OtherCover_PolicyNo3").value);
+  safeSetText(form, "ClmMed_OtherCover_PolicyNo4", $("ClmMed_OtherCover_PolicyNo4").value);
+  safeSetText(form, "ClmMed_OtherCover_Date1", $("ClmMed_OtherCover_Date1").value);
+  safeSetText(form, "ClmMed_OtherCover_Date2", $("ClmMed_OtherCover_Date2").value);  
+  safeSetText(form, "ClmMed_OtherCover_Date3", $("ClmMed_OtherCover_Date3").value);
+  safeSetText(form, "ClmMed_OtherCover_Date4", $("ClmMed_OtherCover_Date4").value);
+  safeSetText(form, "ClmMed_OtherCover_FA1", $("ClmMed_OtherCover_FA1").value);
+  safeSetText(form, "ClmMed_OtherCover_FA2", $("ClmMed_OtherCover_FA2").value);
+  safeSetText(form, "ClmMed_OtherCover_FA3", $("ClmMed_OtherCover_FA3").value);
+  safeSetText(form, "ClmMed_OtherCover_FA4", $("ClmMed_OtherCover_FA4").value);   
+
+   // E Banking
+  safeSetText(form, "ClmMed_EBank_Name", $("ClmMed_EBank_Name").value);
+  safeSetText(form, "ClmMed_EBank_NIRC", $("ClmMed_EBank_NIRC").value);
+  safeSetText(form, "ClmMed_EBank_AccNo", $("ClmMed_EBank_AccNo").value);
+  safeSetText(form, "ClmMed_EBank_Bank", $("ClmMed_EBank_Bank").value);  
+  safeCheck(form, "ClmMed_EBank_Conventional", $("ClmMed_EBank_Conventional").checked);
+  safeCheck(form, "ClmMed_EBank_Islamic", $("ClmMed_EBank_Islamic").checked);     
+
+  // Signing Details
+  safeSetText(form, "ClmMed_Sign_Witness_Name", $("ClmMed_Sign_Witness_Name").value);
+  safeSetText(form, "ClmMed_Sign_Witness_NIRC", $("ClmMed_Sign_Witness_NIRC").value);
+  safeSetText(form, "ClmMed_Sign_Witness_Date", getCombinedDate("ClmMed_Sign_Witness")); // ✅ Updated
+  safeSetText(form, "ClmMed_Sign_Witness_Mobile", $("ClmMed_Sign_Witness_Mobile").value);
+  safeSetText(form, "ClmMed_Sign_PO_Name", $("ClmMed_Sign_PO_Name").value);          
+  safeSetText(form, "ClmMed_Sign_PO_NIRC", $("ClmMed_Sign_PO_NIRC").value);
+  safeSetText(form, "ClmMed_Sign_PO_Date", getCombinedDate("ClmMed_Sign_PO"));           // ✅ Updated
+  safeSetText(form, "ClmMed_Sign_Relationship", $("ClmMed_Sign_Relationship").value);
+  safeSetText(form, "ClmMed_Sign_Relationship_Mobile", $("ClmMed_Sign_Relationship_Mobile").value);
+
+
+   // Embed Signatures (Note: 0-indexed page numbering)
+    // For Page 1 use 0, Page 2 use 1, Page 3 use 2
+    const targetPageIndex = 3; // Adjust this index to match the target page in your PDF template
+
+    await embedSignatureToPdf(pdfDoc, targetPageIndex, { role: "owner",   x: 370,  y: 200, factor: 0.50 });
+    await embedSignatureToPdf(pdfDoc, targetPageIndex, { role: "witness", x: 70, y: 200, factor: 0.50 });    
+
+    
+    // Flatten form fields before saving
+    //form.flatten();
+    
+    const pdfBytes = await pdfDoc.save();
+    const blob = new Blob([pdfBytes], { type: "application/pdf" });
+    const url = URL.createObjectURL(blob);
+
+    // 4. Construct output filename with policy number fallback
+    const policyVal = getValue("ClmMed_Basicinfo_PolicyNo1");
+    let policyNum = "NEW";
+
+    if (policyVal.trim() !== "") {
+      policyNum = policyVal.trim().replace(/[^a-z0-9]/gi, '_');
+    } else {
+      const savedPolicy = localStorage.getItem("CIClm_Basicinfo_PolicyNo1");
+      if (savedPolicy && savedPolicy.trim() !== "") {
+        policyNum = savedPolicy.trim().replace(/[^a-z0-9]/gi, '_');
+      }
+    }
+
+    const finalFileName = `${policyNum}_Medical_Accidental_Claim.pdf`;
+
+    // 5. Execute action (View in new tab OR Force Download)
+    if (action === 'view') {
+      window.open(url, '_blank');
+    } else {
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = finalFileName;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+    }
+
+    // 6. Clean up Blob URL memory leak after 5 seconds
+    setTimeout(() => URL.revokeObjectURL(url), 5000);
+
+  } catch (err) {
+    console.error("Critical PDF Error:", err);
+    alert("PDF generation failed: " + (err.message || err));
+  } finally {
+    // Re-enable action buttons
+    actionButtons.forEach(btn => btn.disabled = false);
+  }
+}
+
+
+/* ---------- RESET ALL DATA (ClmMed / LF5191) ---------- */
+function resetAllData() {
+  if (!confirm("Are you sure you want to reset the form? All saved data will be cleared.")) return;
+
+  // 1. Reset inputs AND remove only form field keys from localStorage
+  document.querySelectorAll("input, select, textarea").forEach(el => {
+    // Remove only this specific field's saved value
+    if (el.id) {
+      localStorage.removeItem(el.id);
+    }
+
+    // Clear the visual field
+    if (el.type === "checkbox" || el.type === "radio") {
+      el.checked = false;
+    } else {
+      el.value = "";
+    }
+  });
+
+  // 2. Reset Signature Previews & signature localStorage keys
+  document.querySelectorAll("[data-sig-role]").forEach(block => {
+    const role = block.dataset.sigRole;
+    if (role) {
+      localStorage.removeItem(`sig_${role}`); // Removes saved signature image data
+    }
+
+    const previewEl = block.querySelector("[data-sig-preview]");
+    if (previewEl) {
+      // Extract exact title from data-sig-title (removes "Sign: " prefix if present)
+      const fullTitle = block.dataset.sigTitle || "";
+      const label = fullTitle.replace(/^Sign:\s*/i, "").trim() || (role ? role.charAt(0).toUpperCase() + role.slice(1) : "Signer");
+
+      previewEl.innerHTML = `<span>Tap to Sign (${label})</span>`;
+    }
+  });
+
+  // 3. Update status indicator if applicable
+  if (typeof showSaveStatus === "function") showSaveStatus();
+}
+
+
+  // Show button when user scrolls down
+window.addEventListener("scroll", () => {
+  const btn = document.getElementById("scrollTopBtn");
+  if (document.documentElement.scrollTop > 200 || document.body.scrollTop > 200) {
+    btn.classList.add("show");
+  } else {
+    btn.classList.remove("show");
+  }
+});
+
+// Smooth scroll to top
+function scrollToTop() {
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+/* ---------- WIZARD TRACKER LOGIC ---------- */
+const steps = document.querySelectorAll(".wizard-step");
+const indicatorSteps = document.querySelectorAll(".step");
+const nextBtn = document.getElementById("nextBtn");
+const prevBtn = document.getElementById("prevBtn");
+
+const savedStep = parseInt(localStorage.getItem("wizardCurrentStep"), 10);
+let currentStep = (!isNaN(savedStep) && savedStep >= 0 && savedStep < steps.length) ? savedStep : 0;
+
+indicatorSteps.forEach((stepCircle, index) => {
+  stepCircle.addEventListener("click", () => navigateTo(index));
+});
+
+function navigateTo(index) {
+  if (steps.length === 0) return;
+  steps.forEach(step => step.classList.remove("active"));
+  indicatorSteps.forEach(ind => ind.classList.remove("active"));
+
+  currentStep = index;
+  localStorage.setItem("wizardCurrentStep", currentStep);
+
+  if (steps[currentStep]) steps[currentStep].classList.add("active");
+  if (indicatorSteps[currentStep]) indicatorSteps[currentStep].classList.add("active");
+
+  if (prevBtn) prevBtn.style.visibility = (currentStep === 0) ? "hidden" : "visible";
+
+  if (nextBtn) {
+    if (currentStep === steps.length - 1) {
+      nextBtn.style.display = "none";
+    } else {
+      nextBtn.style.display = "block";
+      nextBtn.innerText = "Next Step";
+    }
+  }
+
+  const mainContent = document.querySelector('main');
+  if (mainContent) mainContent.scrollIntoView({ behavior: 'smooth' });
+}
+
+function changeStep(n) {
+  let newStep = currentStep + n;
+  if (newStep >= 0 && newStep < steps.length) {
+    navigateTo(newStep);
+  }
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  navigateTo(currentStep);
+});
+/* ----------(END) WIZARD TRACKER LOGIC ---------- */
+
+// Universal "Set to Today" Logic
+document.addEventListener('click', function(e) {
+  if (e.target && e.target.classList.contains('btn-set-today')) {
+    e.preventDefault(); // Prevent wizard from jumping or form submitting
+    
+    // Get the ID prefix from the button's data-target
+    const prefix = e.target.getAttribute('data-target');
+    const now = new Date();
+    
+    // Values to set
+    const dateData = {
+      Day: String(now.getDate()).padStart(2, '0'),
+      Month: String(now.getMonth() + 1).padStart(2, '0'),
+      Year: String(now.getFullYear())
+    };
+
+    // Loop through Day, Month, and Year to set values
+    ['Day', 'Month', 'Year'].forEach(part => {
+      const input = document.getElementById(`${prefix}_${part}`);
+      if (input) {
+        input.value = dateData[part];
+        
+        // IMPORTANT: Trigger the 'input' event so your 
+        // localStorage/Persistence logic saves the new data!
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+      }
+    });
+  }
+});  
+
+// iOS-Style Back Navigation Interceptor
+const backToMainLink = document.getElementById("backToMainLink");
+if (backToMainLink) {
+    backToMainLink.addEventListener("click", function(e) {
+        e.preventDefault(); // Always intercept to control the navigation flow cleanly
+        
+        // If the browser has history of a previous page within your system, pop back to it natively
+        if (document.referrer && document.referrer.includes(window.location.hostname)) {
+            window.history.back();
+        } else {
+            // Secure Fallback: If they opened the form directly in a new tab
+            window.location.href = "dashboard.html";
+        }
+    });
+}    
+  
+</script>   
+    <!-- Interactive Script for Mobile Navigation Layout Toggle -->
+    <script>
+        function toggleMobileMenu() {
+            document.getElementById('navMenu').classList.toggle('show');
+        }
+    </script>        
+       
+    <section class="security" style="padding: 50px 0 20px 0;">
+            <div class="security-box">
+                <strong>Secured Session Active:</strong> This platform operates on a static, local-injection framework. We do not store, log, or track any personal details or financial credentials on external servers.
+            </div>
+    </section>   
+        
+    </main>
+
+    <footer class="footer">
+        &copy; 2026 CI Pro Universe Portal. All rights reserved. Built for CI Pro operations.
+    </footer>
+
+    
+
+<script src="ci-helper-presets.js"></script>
+<script src="ci-helper-ui.js"></script>
+</body>
+</html>
